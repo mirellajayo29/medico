@@ -1,0 +1,2347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consultorio Dr. Mendoza</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --brand:#1B3A6B;--brand2:#2563EB;--brand-light:#EFF6FF;--brand-mid:#DBEAFE;
+  --green:#059669;--green-l:#D1FAE5;--amber:#D97706;--amber-l:#FEF3C7;
+  --red:#DC2626;--red-l:#FEE2E2;--purple:#7C3AED;--purple-l:#EDE9FE;
+  --teal:#0D9488;--teal-l:#CCFBF1;
+  --gray-50:#F8FAFC;--gray-100:#F1F5F9;--gray-200:#E2E8F0;--gray-300:#CBD5E1;
+  --gray-400:#94A3B8;--gray-500:#64748B;--gray-600:#475569;--gray-700:#334155;
+  --gray-800:#1E293B;--gray-900:#0F172A;--white:#fff;
+  --sidebar:264px;--header:62px;--r:10px;--r-lg:14px;
+  --sh:0 1px 4px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --sh-md:0 4px 20px rgba(0,0,0,.08);--sh-lg:0 16px 48px rgba(0,0,0,.16);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray-50);color:var(--gray-800);overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;border:none;background:none;font-family:inherit}
+input,select,textarea{font-family:inherit}
+
+/* LAYOUT */
+#app{display:flex;height:100vh}
+
+/* SIDEBAR */
+#sidebar{
+  width:var(--sidebar);
+  background:linear-gradient(180deg,#0F2447 0%,#1B3A6B 60%,#1e4080 100%);
+  display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:200;transition:transform .3s;
+  border-right:1px solid rgba(255,255,255,.05);
+}
+.sb-logo{padding:18px 16px 16px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:12px}
+.sb-logo-icon{width:44px;height:44px;background:linear-gradient(135deg,var(--brand2),#60a5fa);border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(37,99,235,.4)}
+.sb-logo-icon i{color:#fff;font-size:19px}
+.sb-logo-text h1{font-size:13px;font-weight:800;color:#fff;line-height:1.2;letter-spacing:-.01em}
+.sb-logo-text p{font-size:10px;color:rgba(255,255,255,.45);margin-top:2px}
+.sb-nav{flex:1;padding:8px 0;overflow-y:auto}
+.sb-section{padding:14px 16px 5px;font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);font-weight:700}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:1px 8px;border-radius:9px;color:rgba(255,255,255,.55);font-size:13px;cursor:pointer;transition:all .15s}
+.sb-item:hover{background:rgba(255,255,255,.08);color:rgba(255,255,255,.9)}
+.sb-item.active{background:linear-gradient(135deg,rgba(37,99,235,.9),rgba(59,130,246,.7));color:#fff;box-shadow:0 2px 10px rgba(37,99,235,.35)}
+.sb-item i{width:18px;font-size:14px;text-align:center}
+.sb-item span{flex:1}
+.sb-badge{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;min-width:18px;text-align:center}
+.sb-footer{padding:12px;border-top:1px solid rgba(255,255,255,.07)}
+.doc-card{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border-radius:10px;padding:10px 12px;border:1px solid rgba(255,255,255,.05)}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--brand2),#60a5fa);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px;flex-shrink:0}
+.doc-info{flex:1;min-width:0}
+.doc-name{font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc-role{font-size:10px;color:rgba(255,255,255,.45);margin-top:1px}
+.logout-btn{color:rgba(255,255,255,.35);padding:5px;border-radius:6px;transition:.15s}
+.logout-btn:hover{color:var(--red);background:rgba(220,38,38,.15)}
+
+/* MAIN */
+#main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
+#header{height:var(--header);background:var(--white);border-bottom:1px solid var(--gray-200);display:flex;align-items:center;padding:0 22px;gap:14px;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.h-title{font-size:15px;font-weight:800;color:var(--gray-900);flex:1}
+.h-search{display:flex;align-items:center;gap:8px;background:var(--gray-100);border:1.5px solid var(--gray-200);border-radius:9px;padding:7px 13px;width:230px;transition:.15s}
+.h-search:focus-within{border-color:var(--brand2);background:var(--white)}
+.h-search i{color:var(--gray-400);font-size:12px}
+.h-search input{border:none;background:transparent;font-size:13px;color:var(--gray-700);width:100%;outline:none}
+.h-clock{font-size:12px;color:var(--gray-600);font-weight:600;display:flex;align-items:center;gap:5px;white-space:nowrap;background:var(--gray-100);padding:6px 11px;border-radius:8px}
+.h-clock i{color:var(--brand2)}
+.btn-menu{display:none;font-size:20px;color:var(--gray-600)}
+
+/* CONTENT */
+#content{flex:1;padding:22px;overflow-y:auto}
+.page{display:none}.page.active{display:block}
+
+/* CARDS */
+.card{background:var(--white);border-radius:var(--r-lg);border:1px solid var(--gray-200);box-shadow:var(--sh)}
+.card-hd{padding:15px 20px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-title{font-size:13.5px;font-weight:700;color:var(--gray-900);display:flex;align-items:center;gap:7px}
+.card-title i{color:var(--brand2)}
+.card-body{padding:16px 20px}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px;margin-bottom:20px}
+.stat{background:var(--white);border-radius:var(--r-lg);border:1px solid var(--gray-200);padding:18px 18px;display:flex;align-items:flex-start;gap:13px;box-shadow:var(--sh);transition:.2s}
+.stat:hover{box-shadow:var(--sh-md);transform:translateY(-1px)}
+.stat-ico{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.stat-ico.blue{background:var(--brand-light)}.stat-ico.blue i{color:var(--brand2)}
+.stat-ico.green{background:var(--green-l)}.stat-ico.green i{color:var(--green)}
+.stat-ico.amber{background:var(--amber-l)}.stat-ico.amber i{color:var(--amber)}
+.stat-ico.red{background:var(--red-l)}.stat-ico.red i{color:var(--red)}
+.stat-ico.purple{background:var(--purple-l)}.stat-ico.purple i{color:var(--purple)}
+.stat-ico.teal{background:var(--teal-l)}.stat-ico.teal i{color:var(--teal)}
+.stat-ico i{font-size:19px}
+.stat-info .num{font-size:24px;font-weight:800;color:var(--gray-900);line-height:1;letter-spacing:-.02em}
+.stat-info .lbl{font-size:11px;color:var(--gray-500);margin-top:4px}
+
+/* PAGE HEADER */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;gap:12px;flex-wrap:wrap}
+.ph h2{font-size:21px;font-weight:800;color:var(--gray-900);letter-spacing:-.02em}
+.ph p{font-size:12px;color:var(--gray-500);margin-top:3px}
+.ph-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 17px;border-radius:9px;font-size:13px;font-weight:600;transition:all .15s;cursor:pointer;border:none;white-space:nowrap}
+.btn-primary{background:var(--brand2);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.25)}.btn-primary:hover{background:#1d4ed8;box-shadow:0 4px 12px rgba(37,99,235,.35)}
+.btn-outline{background:transparent;border:1.5px solid var(--gray-300);color:var(--gray-700)}.btn-outline:hover{background:var(--gray-100);border-color:var(--gray-400)}
+.btn-success{background:var(--green);color:#fff;box-shadow:0 2px 8px rgba(5,150,105,.2)}.btn-success:hover{background:#047857}
+.btn-danger{background:var(--red);color:#fff}.btn-danger:hover{background:#b91c1c}
+.btn-amber{background:var(--amber);color:#fff}.btn-amber:hover{background:#b45309}
+.btn-purple{background:var(--purple);color:#fff}.btn-purple:hover{background:#6d28d9}
+.btn-teal{background:var(--teal);color:#fff}.btn-teal:hover{background:#0f766e}
+.btn-sm{padding:7px 13px;font-size:12px;border-radius:8px}
+.btn-xs{padding:4px 9px;font-size:11px;border-radius:7px}
+.btn-icon{padding:6px;width:31px;height:31px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px}
+.b-leve{background:#dcfce7;color:#15803d}
+.b-moderado{background:#fef9c3;color:#a16207}
+.b-grave{background:#ffedd5;color:#c2410c}
+.b-critico{background:#fee2e2;color:#b91c1c}
+.b-blue{background:var(--brand-mid);color:var(--brand)}
+.b-teal{background:var(--teal-l);color:var(--teal)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:500;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:16px;width:100%;max-width:720px;max-height:92vh;overflow-y:auto;box-shadow:var(--sh-lg)}
+.modal-hd{padding:18px 22px 15px;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--white);z-index:1}
+.modal-hd h2{font-size:16px;font-weight:800;color:var(--gray-900)}
+.modal-close{color:var(--gray-400);padding:7px;border-radius:8px;transition:.15s}
+.modal-close:hover{background:var(--gray-100);color:var(--gray-800)}
+.modal-body{padding:20px 22px}
+.modal-ft{padding:14px 22px;border-top:1px solid var(--gray-200);display:flex;justify-content:flex-end;gap:8px;background:var(--gray-50);border-radius:0 0 16px 16px}
+
+/* FORMS */
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg.full{grid-column:1/-1}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fgrid.g3{grid-template-columns:1fr 1fr 1fr}
+.fgrid.g1{grid-template-columns:1fr}
+@media(max-width:560px){.fgrid{grid-template-columns:1fr}.fgrid.g3{grid-template-columns:1fr 1fr}}
+label{font-size:11px;font-weight:700;color:var(--gray-600);text-transform:uppercase;letter-spacing:.05em}
+input[type=text],input[type=email],input[type=date],input[type=tel],input[type=number],input[type=password],select,textarea{
+  padding:9px 12px;border:1.5px solid var(--gray-200);border-radius:9px;font-size:13px;color:var(--gray-800);background:var(--white);outline:none;transition:border-color .15s,box-shadow .15s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+textarea{resize:vertical;min-height:70px}
+.sec-title{font-size:11.5px;font-weight:800;color:var(--brand);margin-bottom:13px;padding-bottom:7px;border-bottom:2px solid var(--brand-mid);display:flex;align-items:center;gap:7px;text-transform:uppercase;letter-spacing:.07em}
+.sec-title i{font-size:13px}
+
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-500);padding:10px 14px;text-align:left;background:var(--gray-50);border-bottom:1.5px solid var(--gray-200)}
+td{font-size:13px;color:var(--gray-700);padding:11px 14px;border-bottom:1px solid var(--gray-100);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--gray-50)}
+
+/* TABS */
+.tabs{display:flex;gap:2px;border-bottom:2px solid var(--gray-200);margin-bottom:18px;overflow-x:auto}
+.tab{padding:10px 16px;font-size:12.5px;font-weight:700;color:var(--gray-500);border-bottom:2.5px solid transparent;margin-bottom:-2px;white-space:nowrap;cursor:pointer;transition:.15s;border-radius:6px 6px 0 0}
+.tab.active{color:var(--brand2);border-bottom-color:var(--brand2);background:var(--brand-light)}
+.tab:hover:not(.active){color:var(--gray-700);background:var(--gray-100)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* PATIENT LIST */
+.pac-item{display:flex;align-items:center;gap:13px;padding:13px 15px;border:1.5px solid var(--gray-200);border-radius:11px;cursor:pointer;transition:all .15s;background:var(--white);margin-bottom:8px}
+.pac-item:hover{border-color:var(--brand2);box-shadow:0 0 0 3px var(--brand-light);transform:translateX(2px)}
+.pac-av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;color:#fff}
+.pac-info{flex:1;min-width:0}
+.pac-info h4{font-size:13px;font-weight:700;color:var(--gray-900)}
+.pac-info p{font-size:11px;color:var(--gray-500);margin-top:2px}
+.pac-actions{display:flex;gap:5px}
+
+/* DETAIL */
+.det-hd{display:flex;align-items:center;gap:14px;padding:22px;background:linear-gradient(135deg,#0F2447 0%,#1B3A6B 50%,#2563EB 100%);border-radius:var(--r-lg) var(--r-lg) 0 0;color:#fff}
+.det-av{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex-shrink:0;border:2px solid rgba(255,255,255,.3)}
+.det-name h2{font-size:18px;font-weight:800;letter-spacing:-.01em}
+.det-name p{font-size:12px;opacity:.7;margin-top:3px}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:13px}
+.info-item label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-500)}
+.info-item p{font-size:13px;color:var(--gray-800);margin-top:3px;font-weight:500}
+
+/* HISTORIAL ITEM */
+.hist-item{border:1.5px solid var(--gray-200);border-radius:11px;margin-bottom:0;overflow:hidden;transition:all .2s;background:var(--white)}
+.hist-item:hover{border-color:var(--brand-mid);box-shadow:0 4px 16px rgba(37,99,235,.08)}
+.hist-hd{padding:13px 16px;background:var(--white);display:flex;align-items:center;justify-content:space-between;cursor:pointer;gap:10px;transition:.15s}
+.hist-hd:hover{background:var(--gray-50)}
+.hist-body{padding:16px;border-top:1.5px solid var(--gray-100);display:none}
+.hist-body.open{display:block}
+.h-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:500px){.h-grid{grid-template-columns:1fr}}
+.hf label{font-size:10px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:.05em}
+.hf p{font-size:12.5px;color:var(--gray-800);margin-top:3px;line-height:1.5}
+
+/* VITALS GRID */
+.vitals-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:8px 0}
+.vital-box{background:var(--gray-50);border:1.5px solid var(--gray-200);border-radius:10px;padding:12px 13px;text-align:center;transition:.15s}
+.vital-box:focus-within{border-color:var(--brand2);background:var(--brand-light);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+.vital-box label{font-size:10px;font-weight:700;color:var(--gray-500);text-transform:uppercase;display:block;margin-bottom:5px;letter-spacing:.04em}
+.vital-box input{border:none;background:transparent;font-size:18px;font-weight:800;color:var(--brand);text-align:center;width:100%;outline:none}
+.vital-box .unit{font-size:10px;color:var(--gray-400);margin-top:2px;font-weight:600}
+
+/* CITA ITEM */
+.cita-item{background:var(--white);border:1.5px solid var(--gray-200);border-radius:10px;padding:13px 15px;margin-bottom:8px;display:flex;align-items:center;gap:13px}
+.cita-date{text-align:center;width:48px;flex-shrink:0;background:var(--brand-light);border-radius:9px;padding:6px 4px}
+.cita-date .day{font-size:22px;font-weight:800;color:var(--brand2);line-height:1}
+.cita-date .mon{font-size:10px;font-weight:700;color:var(--brand);text-transform:uppercase}
+.cita-info{flex:1}
+.cita-info h4{font-size:13px;font-weight:700;color:var(--gray-900)}
+.cita-info p{font-size:11px;color:var(--gray-500);margin-top:2px}
+
+/* RECETA */
+.rec-item{background:var(--gray-50);border:1.5px solid var(--gray-200);border-radius:9px;padding:12px 14px;margin-bottom:7px;display:flex;align-items:center;gap:11px}
+.rec-info h4{font-size:13px;font-weight:700;color:var(--gray-900)}
+.rec-info p{font-size:11px;color:var(--gray-500);margin-top:2px}
+
+/* SEVERITY */
+.sev-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:480px){.sev-grid{grid-template-columns:repeat(2,1fr)}}
+.sev-opt{border:2px solid var(--gray-200);border-radius:9px;padding:11px 6px;text-align:center;cursor:pointer;transition:.15s;font-size:12px;font-weight:700;color:var(--gray-600)}
+.sev-opt:hover{border-color:var(--gray-400);transform:translateY(-1px)}
+.sev-opt.sel-leve{border-color:#16a34a;background:#dcfce7;color:#15803d;box-shadow:0 0 0 3px rgba(22,163,74,.1)}
+.sev-opt.sel-moderado{border-color:#ca8a04;background:#fef9c3;color:#a16207;box-shadow:0 0 0 3px rgba(202,138,4,.1)}
+.sev-opt.sel-grave{border-color:#ea580c;background:#ffedd5;color:#c2410c;box-shadow:0 0 0 3px rgba(234,88,12,.1)}
+.sev-opt.sel-critico{border-color:#dc2626;background:#fee2e2;color:#b91c1c;box-shadow:0 0 0 3px rgba(220,38,38,.1)}
+.sev-dot{font-size:20px;display:block;margin-bottom:4px}
+
+/* BAR CHART */
+.bar-chart{display:flex;flex-direction:column;gap:9px}
+.bar-row{display:flex;align-items:center;gap:9px}
+.bar-lbl{font-size:11px;color:var(--gray-600);width:115px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{flex:1;background:var(--gray-100);border-radius:6px;height:9px;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--brand2),#60a5fa);transition:width .6s}
+.bar-val{font-size:11px;font-weight:700;color:var(--gray-700);width:26px;text-align:right}
+
+/* FINANZAS */
+.fin-range-btns{display:flex;gap:6px;flex-wrap:wrap}
+.range-btn{padding:5px 13px;border-radius:7px;font-size:12px;font-weight:600;border:1.5px solid var(--gray-200);color:var(--gray-600);background:var(--white);cursor:pointer;transition:.15s}
+.range-btn.active{border-color:var(--brand2);background:var(--brand-light);color:var(--brand2)}
+.fin-table{width:100%;border-collapse:collapse}
+.fin-table th{font-size:10.5px;text-transform:uppercase;color:var(--gray-500);padding:9px 13px;background:var(--gray-50);border-bottom:1.5px solid var(--gray-200);text-align:left;font-weight:700}
+.fin-table td{font-size:13px;padding:11px 13px;border-bottom:1px solid var(--gray-100);color:var(--gray-700)}
+.fin-table tr:last-child td{border-bottom:none}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:48px 20px}
+.empty i{font-size:40px;color:var(--gray-300);margin-bottom:12px;display:block}
+.empty h3{font-size:15px;font-weight:700;color:var(--gray-600);margin-bottom:6px}
+.empty p{font-size:12px;color:var(--gray-400)}
+
+/* ATENDER PACIENTE */
+.atender-hero{background:linear-gradient(135deg,#0F2447 0%,#1B3A6B 50%,#2563EB 100%);border-radius:var(--r-lg);padding:22px;color:#fff;margin-bottom:20px;display:flex;align-items:center;gap:18px;box-shadow:var(--sh-md)}
+.atender-hero h2{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.atender-hero p{font-size:12px;opacity:.75;margin-top:4px}
+.atender-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn-atender{background:rgba(255,255,255,.15);color:#fff;border:1.5px solid rgba(255,255,255,.35);padding:10px 20px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:8px;backdrop-filter:blur(4px)}
+.btn-atender:hover{background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.6);transform:translateY(-1px)}
+
+/* SEARCH BAR */
+.s-bar{display:flex;align-items:center;gap:9px;background:var(--white);border:1.5px solid var(--gray-200);border-radius:9px;padding:9px 14px;margin-bottom:14px;transition:.15s}
+.s-bar:focus-within{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+.s-bar i{color:var(--gray-400)}
+.s-bar input{border:none;background:transparent;font-size:13px;color:var(--gray-700);flex:1;outline:none}
+
+/* TOGGLE */
+.toggle{position:relative;width:42px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-sl{position:absolute;inset:0;background:var(--gray-300);border-radius:11px;cursor:pointer;transition:.2s}
+.toggle-sl:before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.toggle input:checked+.toggle-sl{background:var(--brand2)}
+.toggle input:checked+.toggle-sl:before{transform:translateX(20px)}
+
+/* SETTING ROW */
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--gray-100);gap:12px}
+.setting-row:last-child{border-bottom:none}
+.setting-info h4{font-size:13px;font-weight:700;color:var(--gray-900)}
+.setting-info p{font-size:11px;color:var(--gray-500);margin-top:2px}
+
+/* TRASH */
+.trash-item{display:flex;align-items:center;gap:12px;padding:12px 15px;border:1.5px solid var(--gray-200);border-radius:10px;margin-bottom:7px;background:var(--white)}
+
+/* BOLETA CARD */
+.boleta-card{background:linear-gradient(135deg,var(--teal-l),#e0f2fe);border:1.5px solid var(--teal);border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:.15s}
+.boleta-card:hover{box-shadow:var(--sh-md);transform:translateY(-1px)}
+.boleta-card h4{font-size:13px;font-weight:700;color:var(--teal)}
+.boleta-card p{font-size:11px;color:var(--gray-600);margin-top:3px}
+
+/* LOGIN */
+#login-screen{position:fixed;inset:0;background:linear-gradient(135deg,#050e1f 0%,#0F2447 40%,#1B3A6B 100%);display:flex;align-items:center;justify-content:center;z-index:999;padding:20px}
+.login-box{background:var(--white);border-radius:20px;padding:38px 36px;width:100%;max-width:420px;box-shadow:var(--sh-lg)}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo .icon{width:64px;height:64px;background:linear-gradient(135deg,var(--brand),var(--brand2));border-radius:16px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;box-shadow:0 6px 20px rgba(37,99,235,.35)}
+.login-logo .icon i{font-size:28px;color:#fff}
+.login-logo h1{font-size:21px;font-weight:800;color:var(--gray-900);letter-spacing:-.02em}
+.login-logo p{font-size:12px;color:var(--gray-500);margin-top:3px}
+.login-doc{background:var(--brand-light);border:1px solid var(--brand-mid);border-radius:10px;padding:11px 15px;margin-bottom:22px;text-align:center}
+.login-doc strong{font-size:13px;color:var(--brand);font-weight:800}
+.login-doc p{font-size:11px;color:var(--gray-500);margin-top:2px}
+.lf{margin-bottom:15px}
+.lf label{font-size:12px;font-weight:700;color:var(--gray-700);display:block;margin-bottom:5px}
+.lf input{width:100%;padding:11px 14px;border:1.5px solid var(--gray-200);border-radius:10px;font-size:14px;outline:none;transition:.15s}
+.lf input:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.login-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-radius:10px;font-size:14px;font-weight:700;border:none;cursor:pointer;margin-top:6px;transition:.15s;box-shadow:0 4px 16px rgba(37,99,235,.3);display:flex;align-items:center;justify-content:center;gap:8px}
+.login-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(37,99,235,.4)}
+.login-err{background:var(--red-l);color:var(--red);padding:10px 14px;border-radius:9px;font-size:12px;margin-top:10px;display:none;align-items:center;gap:7px}
+.login-hint{text-align:center;font-size:11px;color:var(--gray-400);margin-top:15px}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--gray-900);color:#fff;padding:12px 18px;border-radius:11px;font-size:13px;font-weight:600;z-index:9999;transform:translateY(80px);opacity:0;transition:.3s;display:flex;align-items:center;gap:10px;box-shadow:var(--sh-lg);border-left:4px solid transparent}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:#065f46;border-left-color:var(--green)}
+.toast.error{background:#7f1d1d;border-left-color:var(--red)}
+.toast.warn{background:#78350f;border-left-color:var(--amber)}
+
+/* OVERLAY MOBILE */
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:150}
+@media(max-width:768px){
+  #sidebar{transform:translateX(-100%)}
+  #sidebar.open{transform:translateX(0)}
+  #overlay.open{display:block}
+  #main{margin-left:0}
+  .btn-menu{display:flex}
+  .h-search{display:none}
+  #content{padding:14px}
+  .modal{border-radius:16px 16px 0 0}
+  .modal-overlay{align-items:flex-end;padding:0}
+  .stats-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:400px){.stats-grid{grid-template-columns:1fr}}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--gray-300);border-radius:3px}
+
+/* BOLETA MODAL */
+.boleta-preview{background:#fff;border:2px solid var(--gray-200);border-radius:10px;padding:20px;font-family:'Courier New',monospace;font-size:12px}
+.boleta-header-sec{text-align:center;border-bottom:2px solid var(--brand);padding-bottom:12px;margin-bottom:12px}
+.boleta-title-badge{display:inline-block;background:var(--brand);color:#fff;font-size:10px;font-weight:700;padding:3px 12px;border-radius:4px;margin-bottom:6px;letter-spacing:.1em}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toast-msg"></span></div>
+<div id="overlay" onclick="closeSidebar()"></div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="icon"><i class="fas fa-stethoscope"></i></div>
+      <h1>Consultorio Médico</h1>
+      <p>Sistema de Gestión Clínica</p>
+    </div>
+    <div class="login-doc">
+      <strong>Dr. Carlos Andrés Mendoza Rojas</strong>
+      <p>Médico General · CMP 52341 · RUC 10467573581</p>
+    </div>
+    <div class="lf">
+      <label>Usuario</label>
+      <input type="text" id="login-user" placeholder="Usuario" value="mendoza">
+    </div>
+    <div class="lf">
+      <label>Contraseña</label>
+      <input type="password" id="login-pass" placeholder="Contraseña" value="1234" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()"><i class="fas fa-sign-in-alt"></i> Ingresar al sistema</button>
+    <div class="login-err" id="login-err"><i class="fas fa-exclamation-circle"></i> Usuario o contraseña incorrectos</div>
+    <p class="login-hint">Demo: <strong>mendoza</strong> / <strong>1234</strong></p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-icon"><i class="fas fa-stethoscope"></i></div>
+    <div class="sb-logo-text">
+      <h1>Dr. Mendoza</h1>
+      <p>Consultorio Médico</p>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Principal</div>
+    <div class="sb-item active" onclick="gotoPage('dashboard')"><i class="fas fa-th-large"></i><span>Dashboard</span></div>
+    <div class="sb-item" onclick="gotoPage('atender')"><i class="fas fa-user-md"></i><span>Atender Paciente</span></div>
+    <div class="sb-item" onclick="gotoPage('pacientes')"><i class="fas fa-users"></i><span>Pacientes</span></div>
+    <div class="sb-item" onclick="gotoPage('citas')"><i class="fas fa-calendar-alt"></i><span>Agenda y Citas</span></div>
+    <div class="sb-section">Clínica</div>
+    <div class="sb-item" onclick="gotoPage('historial')"><i class="fas fa-file-medical"></i><span>Historiales</span></div>
+    <div class="sb-item" onclick="gotoPage('recetas')"><i class="fas fa-prescription-bottle-alt"></i><span>Recetas</span></div>
+    <div class="sb-item" onclick="gotoPage('boletas')"><i class="fas fa-receipt"></i><span>Boletas</span></div>
+    <div class="sb-item" onclick="gotoPage('finanzas')"><i class="fas fa-coins"></i><span>Caja y Finanzas</span></div>
+    <div class="sb-section">Sistema</div>
+    <div class="sb-item" onclick="gotoPage('reportes')"><i class="fas fa-chart-bar"></i><span>Reportes</span></div>
+    <div class="sb-item" onclick="gotoPage('papelera')"><i class="fas fa-trash-alt"></i><span>Papelera</span><span class="sb-badge" id="trash-count">0</span></div>
+    <div class="sb-item" onclick="gotoPage('configuracion')"><i class="fas fa-cog"></i><span>Configuración</span></div>
+  </nav>
+  <div class="sb-footer">
+    <div class="doc-card">
+      <div class="avatar" id="sb-avatar">CM</div>
+      <div class="doc-info">
+        <div class="doc-name" id="sb-name">Dr. Carlos Mendoza</div>
+        <div class="doc-role" id="sb-spec">Médico General</div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()" title="Cerrar sesión"><i class="fas fa-sign-out-alt"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="header">
+    <button class="btn-menu" onclick="openSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="h-title" id="header-title">Dashboard</div>
+    <div class="h-search">
+      <i class="fas fa-search"></i>
+      <input type="text" placeholder="Buscar paciente..." id="global-search" oninput="globalSearch(this.value)">
+    </div>
+    <div class="h-clock"><i class="fas fa-calendar"></i><span id="clock-date">--</span></div>
+    <div class="h-clock"><i class="fas fa-clock"></i><span id="clock">00:00:00</span></div>
+  </div>
+
+  <div id="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="ph">
+        <div><h2>Dashboard</h2><p id="dash-date">Hoy —</p></div>
+        <div class="ph-actions">
+          <button class="btn btn-outline btn-sm" onclick="updateDashboard()"><i class="fas fa-sync-alt"></i> Actualizar</button>
+          <button class="btn btn-danger btn-sm" onclick="limpiarDia()"><i class="fas fa-broom"></i> Limpiar día</button>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-ico blue"><i class="fas fa-users"></i></div><div class="stat-info"><div class="num" id="st-total">0</div><div class="lbl">Pacientes registrados</div></div></div>
+        <div class="stat"><div class="stat-ico green"><i class="fas fa-stethoscope"></i></div><div class="stat-info"><div class="num" id="st-hoy">0</div><div class="lbl">Consultas hoy</div></div></div>
+        <div class="stat"><div class="stat-ico amber"><i class="fas fa-calendar-check"></i></div><div class="stat-info"><div class="num" id="st-citas">0</div><div class="lbl">Citas hoy</div></div></div>
+        <div class="stat"><div class="stat-ico purple"><i class="fas fa-coins"></i></div><div class="stat-info"><div class="num" id="st-ingreso">S/ 0</div><div class="lbl">Ingresos hoy</div></div></div>
+        <div class="stat"><div class="stat-ico teal"><i class="fas fa-receipt"></i></div><div class="stat-info"><div class="num" id="st-boletas">0</div><div class="lbl">Boletas emitidas hoy</div></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:18px">
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-hd"><div class="card-title"><i class="fas fa-history"></i>Actividad reciente</div></div>
+            <div class="card-body" id="activity-list"></div>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-hd"><div class="card-title"><i class="fas fa-chart-bar"></i>Diagnósticos frecuentes</div></div>
+            <div class="card-body"><div class="bar-chart" id="diag-chart"><p style="font-size:12px;color:var(--gray-400)">Sin datos</p></div></div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><div class="card-title"><i class="fas fa-circle"></i>Gravedad de casos</div></div>
+            <div class="card-body" id="sev-chart"><p style="font-size:12px;color:var(--gray-400)">Sin datos</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATENDER PACIENTE -->
+    <div class="page" id="page-atender">
+      <div class="ph"><div><h2>Atender Paciente</h2><p>Consulta inmediata con o sin cita previa</p></div></div>
+      <div class="atender-hero">
+        <div style="font-size:44px">🩺</div>
+        <div style="flex:1">
+          <h2>¿Cómo deseas atender?</h2>
+          <p>Selecciona si el paciente tiene cita previa o llegó sin cita</p>
+          <div class="atender-actions">
+            <button class="btn-atender" onclick="iniciarAtencion('sincita')"><i class="fas fa-bolt"></i> Sin cita — Urgente / Espontáneo</button>
+            <button class="btn-atender" onclick="iniciarAtencion('concita')"><i class="fas fa-calendar-check"></i> Con cita previa</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="atender-panel" style="display:none">
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-hd">
+            <div class="card-title"><i class="fas fa-user-plus"></i><span id="atender-tipo-lbl">Buscar o registrar paciente</span></div>
+          </div>
+          <div class="card-body">
+            <div class="s-bar">
+              <i class="fas fa-search"></i>
+              <input type="text" placeholder="Buscar por nombre o DNI..." id="atender-search" oninput="buscarParaAtender(this.value)">
+            </div>
+            <div id="atender-results"></div>
+            <div style="margin-top:12px">
+              <button class="btn btn-outline btn-sm" onclick="mostrarFormRapido()"><i class="fas fa-user-plus"></i> Registrar nuevo paciente rápido</button>
+            </div>
+            <div id="form-rapido" style="display:none;margin-top:16px">
+              <div class="sec-title"><i class="fas fa-user"></i>Registro rápido</div>
+              <div class="fgrid">
+                <div class="fg"><label>Nombres *</label><input type="text" id="rp-nom" placeholder="Nombres"></div>
+                <div class="fg"><label>Apellidos *</label><input type="text" id="rp-ape" placeholder="Apellidos"></div>
+                <div class="fg"><label>DNI</label><input type="text" id="rp-dni" placeholder="DNI" maxlength="8"></div>
+                <div class="fg"><label>Edad (años)</label><input type="number" id="rp-edad" placeholder="Ej: 35" min="0" max="120"></div>
+                <div class="fg"><label>Sexo</label><select id="rp-sex"><option value="">-</option><option value="M">Masculino</option><option value="F">Femenino</option></select></div>
+                <div class="fg"><label>Teléfono</label><input type="text" id="rp-tel" placeholder="999 999 999"></div>
+              </div>
+              <button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="registrarRapido()"><i class="fas fa-save"></i> Registrar y atender</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="consulta-panel" style="display:none">
+          <!-- Datetime strip -->
+          <div style="background:linear-gradient(135deg,#0F2447,#2563EB);border-radius:var(--r-lg);padding:14px 20px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;color:#fff">
+            <div>
+              <div style="font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.08em">Paciente en atención</div>
+              <div style="font-size:16px;font-weight:800;margin-top:2px" id="pac-sel-lbl">—</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:12px;opacity:.7" id="consulta-fecha-lbl">—</div>
+              <div style="font-size:20px;font-weight:800;font-variant-numeric:tabular-nums" id="consulta-hora-lbl">00:00</div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-hd"><div class="card-title"><i class="fas fa-heartbeat"></i>Signos Vitales</div><span style="font-size:11px;color:var(--gray-400)">IMC se calcula automáticamente</span></div>
+            <div class="card-body">
+              <div class="vitals-grid">
+                <div class="vital-box"><label>Presión Arterial</label><input type="text" id="v-pa" placeholder="120/80"><div class="unit">mmHg</div></div>
+                <div class="vital-box"><label>Frec. Cardíaca</label><input type="number" id="v-fc" placeholder="72"><div class="unit">lpm</div></div>
+                <div class="vital-box"><label>Saturación O₂</label><input type="number" id="v-sat" placeholder="98"><div class="unit">%</div></div>
+                <div class="vital-box"><label>Frec. Respiratoria</label><input type="number" id="v-fr" placeholder="16"><div class="unit">rpm</div></div>
+                <div class="vital-box"><label>Temperatura</label><input type="number" id="v-temp" step="0.1" placeholder="36.5"><div class="unit">°C</div></div>
+                <div class="vital-box"><label>Peso</label><input type="number" id="v-peso" step="0.1" placeholder="70" oninput="calcIMC()"><div class="unit">kg</div></div>
+                <div class="vital-box"><label>Talla</label><input type="number" id="v-talla" step="0.01" placeholder="1.70" oninput="calcIMC()"><div class="unit">m</div></div>
+                <div class="vital-box"><label>IMC</label><input type="text" id="v-imc" placeholder="Auto" readonly style="color:var(--green)"><div class="unit" id="v-imc-cat" style="color:var(--green);font-weight:700">kg/m²</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-hd"><div class="card-title"><i class="fas fa-stethoscope"></i>Consulta</div></div>
+            <div class="card-body">
+              <div class="fgrid">
+                <div class="fg"><label>Motivo de consulta *</label><input type="text" id="c-motivo" placeholder="Dolor de cabeza, fiebre..."></div>
+                <div class="fg full"><label>Síntomas</label><textarea id="c-sint" placeholder="Describa los síntomas..."></textarea></div>
+                <div class="fg full"><label>Diagnóstico *</label><input type="text" id="c-diag" placeholder="Ej: Gastritis aguda"></div>
+                <div class="fg full"><label>Tratamiento</label><textarea id="c-trat" placeholder="Medicamentos y procedimientos indicados..."></textarea></div>
+                <div class="fg full"><label>Observaciones</label><textarea id="c-obs" placeholder="Notas adicionales, indicaciones..."></textarea></div>
+                <div class="fg"><label>Evolución</label><input type="text" id="c-evol" placeholder="Ej: Mejoría progresiva"></div>
+              </div>
+              <div style="margin-top:16px">
+                <div class="sec-title"><i class="fas fa-exclamation-circle"></i>Nivel de gravedad</div>
+                <div class="sev-grid">
+                  <div class="sev-opt" onclick="selSev(this,'leve')"><span class="sev-dot">🟢</span>Leve</div>
+                  <div class="sev-opt" onclick="selSev(this,'moderado')"><span class="sev-dot">🟡</span>Moderado</div>
+                  <div class="sev-opt" onclick="selSev(this,'grave')"><span class="sev-dot">🟠</span>Grave</div>
+                  <div class="sev-opt" onclick="selSev(this,'critico')"><span class="sev-dot">🔴</span>Crítico</div>
+                </div>
+                <input type="hidden" id="c-sev" value="leve">
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-hd">
+              <div class="card-title"><i class="fas fa-prescription-bottle-alt"></i>Receta Médica</div>
+              <button class="btn btn-outline btn-xs" onclick="agregarMed()"><i class="fas fa-plus"></i> Agregar medicamento</button>
+            </div>
+            <div class="card-body"><div id="meds-list"></div></div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-hd"><div class="card-title"><i class="fas fa-receipt"></i>Cobro y Boleta</div></div>
+            <div class="card-body">
+              <div class="fgrid">
+                <div class="fg"><label>Precio consulta (S/)</label><input type="number" id="c-precio" step="0.50" placeholder="0.00" value="0"></div>
+                <div class="fg"><label>Tipo de pago</label><select id="c-pago"><option value="Efectivo">Efectivo</option><option value="Yape/Plin">Yape/Plin</option><option value="Transferencia">Transferencia</option><option value="Tarjeta">Tarjeta</option><option value="Seguro médico">Seguro médico</option></select></div>
+                <div class="fg full"><label>Observaciones de pago</label><input type="text" id="c-pago-obs" placeholder="SIS, ESSALUD, particular..."></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-bottom:20px">
+            <button class="btn btn-outline" onclick="cancelarAtencion()"><i class="fas fa-times"></i> Cancelar</button>
+            <button class="btn btn-success" onclick="finalizarConsulta(false,false)"><i class="fas fa-save"></i> Guardar consulta</button>
+            <button class="btn btn-teal" onclick="finalizarConsulta(false,true)"><i class="fas fa-receipt"></i> Guardar + Boleta</button>
+            <button class="btn btn-primary" onclick="finalizarConsulta(true,true)"><i class="fas fa-file-pdf"></i> Guardar + PDF completo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PACIENTES -->
+    <div class="page" id="page-pacientes">
+      <div class="ph">
+        <div><h2>Pacientes</h2><p>Registro y gestión</p></div>
+        <button class="btn btn-primary" onclick="abrirModalPac()"><i class="fas fa-plus"></i> Nuevo paciente</button>
+      </div>
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title"><i class="fas fa-list"></i>Listado</div>
+          <select id="filter-sex" onchange="renderPacientes()" style="font-size:12px;padding:6px 10px;border-radius:8px;border:1.5px solid var(--gray-200)">
+            <option value="">Todos</option><option value="M">Masculino</option><option value="F">Femenino</option>
+          </select>
+        </div>
+        <div class="card-body">
+          <div class="s-bar"><i class="fas fa-search"></i><input type="text" placeholder="Buscar por nombre, DNI o diagnóstico..." id="pac-search" oninput="renderPacientes()"></div>
+          <div id="pac-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CITAS -->
+    <div class="page" id="page-citas">
+      <div class="ph">
+        <div><h2>Agenda y Citas</h2><p>Citas médicas programadas</p></div>
+        <button class="btn btn-primary" onclick="openModal('modal-cita')"><i class="fas fa-plus"></i> Nueva cita</button>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title"><i class="fas fa-calendar-alt"></i>Citas programadas</div></div>
+        <div class="card-body" id="citas-list"></div>
+      </div>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div class="page" id="page-historial">
+      <div class="ph">
+        <div><h2>Historiales Clínicos</h2><p>Registro completo de todas las consultas, ordenado por más reciente</p></div>
+        <div class="ph-actions">
+          <select id="hist-filter-pac" onchange="renderHistorialGlobal()" style="font-size:12px;padding:7px 11px;border-radius:8px;border:1.5px solid var(--gray-200);color:var(--gray-700);background:var(--white)">
+            <option value="">Todos los pacientes</option>
+          </select>
+          <select id="hist-filter-mes" onchange="renderHistorialGlobal()" style="font-size:12px;padding:7px 11px;border-radius:8px;border:1.5px solid var(--gray-200);color:var(--gray-700);background:var(--white)">
+            <option value="">Todos los meses</option>
+          </select>
+        </div>
+      </div>
+      <div id="historial-global-content"></div>
+    </div>
+
+    <!-- RECETAS -->
+    <div class="page" id="page-recetas">
+      <div class="ph"><div><h2>Recetas Médicas</h2><p>Historial de prescripciones</p></div></div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title"><i class="fas fa-filter"></i>Filtrar por período</div></div>
+        <div class="card-body">
+          <div class="fin-range-btns" style="margin-bottom:14px">
+            <button class="range-btn active" onclick="filtrarRecetas('dia',this)">Hoy</button>
+            <button class="range-btn" onclick="filtrarRecetas('semana',this)">Esta semana</button>
+            <button class="range-btn" onclick="filtrarRecetas('mes',this)">Este mes</button>
+            <button class="range-btn" onclick="filtrarRecetas('anual',this)">Este año</button>
+          </div>
+          <div id="recetas-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOLETAS -->
+    <div class="page" id="page-boletas">
+      <div class="ph"><div><h2>Boletas de Venta</h2><p>Registro de boletas electrónicas emitidas</p></div></div>
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title"><i class="fas fa-receipt"></i>Boletas emitidas</div>
+          <div class="fin-range-btns">
+            <button class="range-btn active" onclick="filtrarBoletas('dia',this)">Hoy</button>
+            <button class="range-btn" onclick="filtrarBoletas('semana',this)">Semana</button>
+            <button class="range-btn" onclick="filtrarBoletas('mes',this)">Mes</button>
+            <button class="range-btn" onclick="filtrarBoletas('anual',this)">Año</button>
+          </div>
+        </div>
+        <div class="card-body" id="boletas-list"></div>
+      </div>
+    </div>
+
+    <!-- FINANZAS -->
+    <div class="page" id="page-finanzas">
+      <div class="ph">
+        <div><h2>Caja y Finanzas</h2><p>Control de ingresos del consultorio</p></div>
+        <div class="ph-actions">
+          <button class="btn btn-outline btn-sm" onclick="exportarFinanzasPDF()"><i class="fas fa-file-pdf"></i> Exportar PDF</button>
+          <button class="btn btn-danger btn-sm" onclick="limpiarFinanzas()"><i class="fas fa-broom"></i> Limpiar todo</button>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-ico green"><i class="fas fa-coins"></i></div><div class="stat-info"><div class="num" id="fin-dia">S/ 0</div><div class="lbl">Ingresos hoy</div></div></div>
+        <div class="stat"><div class="stat-ico blue"><i class="fas fa-calendar-week"></i></div><div class="stat-info"><div class="num" id="fin-sem">S/ 0</div><div class="lbl">Esta semana</div></div></div>
+        <div class="stat"><div class="stat-ico amber"><i class="fas fa-calendar-alt"></i></div><div class="stat-info"><div class="num" id="fin-mes">S/ 0</div><div class="lbl">Este mes</div></div></div>
+        <div class="stat"><div class="stat-ico purple"><i class="fas fa-chart-line"></i></div><div class="stat-info"><div class="num" id="fin-anio">S/ 0</div><div class="lbl">Este año</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title"><i class="fas fa-list-ul"></i>Registro de cobros</div>
+          <div class="fin-range-btns">
+            <button class="range-btn active" onclick="filtrarFinanzas('dia',this)">Hoy</button>
+            <button class="range-btn" onclick="filtrarFinanzas('semana',this)">Semana</button>
+            <button class="range-btn" onclick="filtrarFinanzas('mes',this)">Mes</button>
+            <button class="range-btn" onclick="filtrarFinanzas('anual',this)">Año</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="tw"><table class="fin-table">
+            <thead><tr><th>Fecha y Hora</th><th>Paciente</th><th>Tipo pago</th><th>Boleta</th><th>Monto</th><th></th></tr></thead>
+            <tbody id="fin-tabla"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTES -->
+    <div class="page" id="page-reportes">
+      <div class="ph">
+        <div><h2>Reportes</h2><p>Estadísticas y análisis</p></div>
+        <button class="btn btn-outline btn-sm" onclick="exportarReportePDF()"><i class="fas fa-file-pdf"></i> Exportar PDF</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-ico blue"><i class="fas fa-users"></i></div><div class="stat-info"><div class="num" id="rp-pac">0</div><div class="lbl">Total pacientes</div></div></div>
+        <div class="stat"><div class="stat-ico green"><i class="fas fa-notes-medical"></i></div><div class="stat-info"><div class="num" id="rp-hist">0</div><div class="lbl">Consultas totales</div></div></div>
+        <div class="stat"><div class="stat-ico amber"><i class="fas fa-prescription-bottle-alt"></i></div><div class="stat-info"><div class="num" id="rp-rec">0</div><div class="lbl">Recetas emitidas</div></div></div>
+        <div class="stat"><div class="stat-ico purple"><i class="fas fa-coins"></i></div><div class="stat-info"><div class="num" id="rp-ing">S/ 0</div><div class="lbl">Ingresos totales</div></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+        <div class="card">
+          <div class="card-hd"><div class="card-title"><i class="fas fa-chart-bar"></i>Diagnósticos frecuentes</div></div>
+          <div class="card-body"><div class="bar-chart" id="rp-diags"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title"><i class="fas fa-venus-mars"></i>Distribución por sexo</div></div>
+          <div class="card-body" id="rp-sexo"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title"><i class="fas fa-clock"></i>Última visita por paciente</div></div>
+        <div class="card-body">
+          <div class="tw"><table>
+            <thead><tr><th>Paciente</th><th>DNI</th><th>Última consulta</th><th>Diagnóstico</th><th>Acciones</th></tr></thead>
+            <tbody id="rp-ultimas"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAPELERA -->
+    <div class="page" id="page-papelera">
+      <div class="ph">
+        <div><h2>Papelera</h2><p>Pacientes eliminados</p></div>
+        <button class="btn btn-danger btn-sm" onclick="vaciarPapelera()"><i class="fas fa-trash"></i> Vaciar papelera</button>
+      </div>
+      <div class="card"><div class="card-body" id="trash-list"></div></div>
+    </div>
+
+    <!-- CONFIGURACION -->
+    <div class="page" id="page-configuracion">
+      <div class="ph"><div><h2>Configuración</h2><p>Ajustes del sistema</p></div></div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-hd"><div class="card-title"><i class="fas fa-user-md"></i>Perfil del médico</div></div>
+        <div class="card-body">
+          <div class="fgrid">
+            <div class="fg"><label>Nombre completo</label><input type="text" id="cfg-nombre" placeholder="Dr. Carlos Andrés Mendoza Rojas"></div>
+            <div class="fg"><label>CMP / Colegiatura</label><input type="text" id="cfg-cmp" placeholder="CMP 52341"></div>
+            <div class="fg"><label>RUC</label><input type="text" id="cfg-ruc" placeholder="10467573581" maxlength="11"></div>
+            <div class="fg"><label>Especialidad</label><input type="text" id="cfg-spec" placeholder="Médico General"></div>
+            <div class="fg"><label>Teléfono</label><input type="tel" id="cfg-tel" placeholder="+51 999 999 999"></div>
+            <div class="fg"><label>Correo</label><input type="email" id="cfg-email" placeholder="doctor@consultorio.com"></div>
+            <div class="fg full"><label>Dirección del consultorio</label><input type="text" id="cfg-dir" placeholder="Av. Principal 123, Lima"></div>
+            <div class="fg full"><label>Firma / Sello (para PDF)</label><textarea id="cfg-firma" placeholder="Dr. Carlos Andrés Mendoza Rojas — CMP 52341 — Médico General"></textarea></div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:14px" onclick="guardarConfig()"><i class="fas fa-save"></i> Guardar cambios</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title"><i class="fas fa-database"></i>Gestión de datos</div></div>
+        <div class="card-body">
+          <div class="setting-row">
+            <div class="setting-info"><h4>Exportar backup completo</h4><p>Descarga todos los datos en JSON</p></div>
+            <button class="btn btn-outline btn-sm" onclick="exportarDatos()"><i class="fas fa-download"></i> Exportar</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><h4>Limpiar caja/finanzas</h4><p>Elimina todos los registros de cobros</p></div>
+            <button class="btn btn-amber btn-sm" onclick="limpiarFinanzas()"><i class="fas fa-broom"></i> Limpiar</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><h4>Reinicio completo del sistema</h4><p>Elimina TODOS los datos. Acción irreversible.</p></div>
+            <button class="btn btn-danger btn-sm" onclick="reinicioCompleto()"><i class="fas fa-exclamation-triangle"></i> Reinicio total</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DETALLE PACIENTE -->
+    <div class="page" id="page-detalle">
+      <div class="ph">
+        <div>
+          <button class="btn btn-outline btn-sm" onclick="gotoPage('pacientes')" style="margin-bottom:10px"><i class="fas fa-arrow-left"></i> Volver</button>
+          <h2 id="det-titulo">Paciente</h2>
+        </div>
+        <div class="ph-actions">
+          <button class="btn btn-outline btn-sm" onclick="generarPDFPaciente()"><i class="fas fa-file-pdf"></i> PDF historial</button>
+          <button class="btn btn-primary btn-sm" onclick="atenderDesdeDetalle()"><i class="fas fa-stethoscope"></i> Atender ahora</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:18px">
+        <div class="det-hd">
+          <div class="det-av" id="det-avatar">?</div>
+          <div class="det-name"><h2 id="det-nombre">—</h2><p id="det-sub">—</p></div>
+          <div style="margin-left:auto">
+            <button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border:1.5px solid rgba(255,255,255,.3)" onclick="editarPacienteActual()"><i class="fas fa-edit"></i> Editar</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="sec-title"><i class="fas fa-id-card"></i>Datos personales</div>
+          <div class="info-grid" id="det-info"></div>
+        </div>
+      </div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'tab-hist')"><i class="fas fa-file-medical" style="margin-right:5px"></i>Historial</div>
+        <div class="tab" onclick="switchTab(this,'tab-rec')"><i class="fas fa-prescription-bottle-alt" style="margin-right:5px"></i>Recetas</div>
+        <div class="tab" onclick="switchTab(this,'tab-bol')"><i class="fas fa-receipt" style="margin-right:5px"></i>Boletas</div>
+        <div class="tab" onclick="switchTab(this,'tab-cit')"><i class="fas fa-calendar" style="margin-right:5px"></i>Citas</div>
+      </div>
+      <div class="tab-panel active" id="tab-hist">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <span style="font-size:12px;color:var(--gray-500)" id="hist-count">0 consultas</span>
+        </div>
+        <div id="historial-items"></div>
+      </div>
+      <div class="tab-panel" id="tab-rec">
+        <div style="margin-bottom:12px"><span style="font-size:12px;color:var(--gray-500)">Recetas del paciente</span></div>
+        <div id="recetas-items"></div>
+      </div>
+      <div class="tab-panel" id="tab-bol">
+        <div style="margin-bottom:12px"><span style="font-size:12px;color:var(--gray-500)">Boletas emitidas al paciente</span></div>
+        <div id="boletas-pac-items"></div>
+      </div>
+      <div class="tab-panel" id="tab-cit">
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+          <span style="font-size:12px;color:var(--gray-500)">Citas y seguimiento</span>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-cita')"><i class="fas fa-plus"></i> Agendar</button>
+        </div>
+        <div id="citas-det-items"></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-paciente">
+  <div class="modal">
+    <div class="modal-hd"><h2 id="mpac-title">Nuevo paciente</h2><button class="modal-close" onclick="closeModal('modal-paciente')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="mpac-id">
+      <div class="sec-title"><i class="fas fa-user"></i>Datos personales</div>
+      <div class="fgrid">
+        <div class="fg"><label>Nombres *</label><input type="text" id="mpac-nom" placeholder="Juan Carlos"></div>
+        <div class="fg"><label>Apellidos *</label><input type="text" id="mpac-ape" placeholder="Pérez García"></div>
+        <div class="fg"><label>DNI</label><input type="text" id="mpac-dni" placeholder="12345678" maxlength="8"></div>
+        <div class="fg"><label>Edad (años)</label><input type="number" id="mpac-edad" placeholder="35" min="0" max="120"></div>
+        <div class="fg"><label>Sexo</label><select id="mpac-sex"><option value="">-</option><option value="M">Masculino</option><option value="F">Femenino</option></select></div>
+        <div class="fg"><label>Teléfono</label><input type="tel" id="mpac-tel" placeholder="999 999 999"></div>
+        <div class="fg full"><label>Dirección</label><input type="text" id="mpac-dir" placeholder="Av. Principal 123"></div>
+        <div class="fg full"><label>Correo electrónico</label><input type="email" id="mpac-email" placeholder="paciente@email.com"></div>
+        <div class="fg full"><label>Contacto de emergencia</label><input type="text" id="mpac-emer" placeholder="Nombre — Teléfono — Parentesco"></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline" onclick="closeModal('modal-paciente')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarPaciente()"><i class="fas fa-save"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-cita">
+  <div class="modal">
+    <div class="modal-hd"><h2>Programar cita</h2><button class="modal-close" onclick="closeModal('modal-cita')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="fgrid">
+        <div class="fg full"><label>Paciente *</label><select id="mcit-pac"><option value="">Seleccionar...</option></select></div>
+        <div class="fg"><label>Fecha *</label><input type="date" id="mcit-fecha"></div>
+        <div class="fg"><label>Hora</label><input type="text" id="mcit-hora" placeholder="09:00 AM"></div>
+        <div class="fg full"><label>Motivo</label><input type="text" id="mcit-motivo" placeholder="Control, seguimiento, evaluación..."></div>
+        <div class="fg full"><label>Notas</label><textarea id="mcit-notas" placeholder="Indicaciones previas..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline" onclick="closeModal('modal-cita')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarCita()"><i class="fas fa-save"></i> Programar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL BOLETA PREVIEW -->
+<div class="modal-overlay" id="modal-boleta">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-hd"><h2><i class="fas fa-receipt" style="color:var(--teal)"></i> Boleta de Venta Electrónica</h2><button class="modal-close" onclick="closeModal('modal-boleta')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body" id="modal-boleta-content"></div>
+    <div class="modal-ft">
+      <button class="btn btn-outline" onclick="closeModal('modal-boleta')">Cerrar</button>
+      <button class="btn btn-teal" onclick="imprimirBoletaActual()"><i class="fas fa-print"></i> Imprimir / PDF</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONSTANTS ──
+const DOCTOR_DEFAULT={nombre:'Dr. Carlos Andrés Mendoza Rojas',cmp:'CMP 52341',ruc:'10467573581',especialidad:'Médico General',tel:'',email:'',dir:'Consultorio Médico — Lima, Perú',firma:'Dr. Carlos Andrés Mendoza Rojas — CMP 52341 — Médico General'};
+let S=loadState();
+let currentPacId=null;
+let sevSelected='leve';
+let atenderPacId=null;
+let medsConsulta=[];
+let atencionTipo='sincita';
+let finPeriodo='dia';
+let recPeriodo='dia';
+let boletaPeriodo='dia';
+let boletaActualId=null;
+let consultaInicioHora=null;
+
+function loadState(){
+  try{const s=localStorage.getItem('mendoza_clinic_v2');if(s)return JSON.parse(s);}catch(e){}
+  return{loggedIn:false,doctor:{...DOCTOR_DEFAULT},pacientes:[],papelera:[],historial:[],recetas:[],citas:[],cobros:[],boletas:[],actividad:[],boletaSeq:1};
+}
+function save(){localStorage.setItem('mendoza_clinic_v2',JSON.stringify(S));}
+
+// ── AUTH ──
+function doLogin(){
+  const u=document.getElementById('login-user').value.trim();
+  const p=document.getElementById('login-pass').value.trim();
+  if((u==='mendoza'&&p==='1234')||(u.toLowerCase().includes('mendoza')&&p==='1234')){
+    S.loggedIn=true;save();
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='flex';
+    initApp();
+  }else{
+    const el=document.getElementById('login-err');el.style.display='flex';
+    setTimeout(()=>el.style.display='none',3000);
+  }
+}
+function doLogout(){S.loggedIn=false;save();location.reload();}
+
+// ── INIT ──
+function initApp(){
+  updateClock();setInterval(updateClock,1000);
+  updateDoctorUI();loadConfig();
+  updateDashboard();renderPacientes();renderCitas();
+  renderPapelera();updateTrashBadge();
+  filtrarRecetas('dia',null);
+  filtrarFinanzas('dia',null);
+  filtrarBoletas('dia',null);
+  updateReportes();
+  const today=new Date().toISOString().split('T')[0];
+  const mcf=document.getElementById('mcit-fecha');if(mcf)mcf.value=today;
+}
+
+function updateClock(){
+  const now=new Date();
+  document.getElementById('clock').textContent=now.toLocaleTimeString('es-PE');
+  document.getElementById('clock-date').textContent=now.toLocaleDateString('es-PE',{day:'2-digit',month:'short'});
+  // update consulta clock if active
+  const lbl=document.getElementById('consulta-hora-lbl');
+  if(lbl&&document.getElementById('consulta-panel').style.display!=='none'){
+    lbl.textContent=now.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'});
+  }
+}
+
+function updateDoctorUI(){
+  const d=S.doctor;
+  document.getElementById('sb-name').textContent=d.nombre;
+  document.getElementById('sb-spec').textContent=d.especialidad;
+  document.getElementById('sb-avatar').textContent=initials(d.nombre);
+  document.getElementById('dash-date').textContent='Hoy, '+new Date().toLocaleDateString('es-PE',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+function initials(n){return n.replace(/^Dr\.?\s*/i,'').split(' ').filter(Boolean).map(w=>w[0]).join('').toUpperCase().slice(0,2)||'DR';}
+function loadConfig(){
+  const d=S.doctor;
+  document.getElementById('cfg-nombre').value=d.nombre||'';
+  document.getElementById('cfg-cmp').value=d.cmp||'';
+  document.getElementById('cfg-ruc').value=d.ruc||'';
+  document.getElementById('cfg-spec').value=d.especialidad||'';
+  document.getElementById('cfg-tel').value=d.tel||'';
+  document.getElementById('cfg-email').value=d.email||'';
+  document.getElementById('cfg-dir').value=d.dir||'';
+  document.getElementById('cfg-firma').value=d.firma||'';
+}
+
+// ── NAV ──
+function gotoPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelector(`.sb-item[onclick="gotoPage('${id}')"]`)?.classList.add('active');
+  const titles={dashboard:'Dashboard',atender:'Atender Paciente',pacientes:'Pacientes',citas:'Agenda y Citas',historial:'Historiales Clínicos',recetas:'Recetas',boletas:'Boletas de Venta',finanzas:'Caja y Finanzas',reportes:'Reportes',papelera:'Papelera',configuracion:'Configuración',detalle:'Detalle del paciente'};
+  document.getElementById('header-title').textContent=titles[id]||'';
+  if(id==='reportes')updateReportes();
+  if(id==='dashboard')updateDashboard();
+  if(id==='finanzas'){filtrarFinanzas(finPeriodo,null);updateFinStats();}
+  if(id==='recetas')filtrarRecetas(recPeriodo,null);
+  if(id==='boletas')filtrarBoletas(boletaPeriodo,null);
+  if(id==='historial')renderHistorialGlobal();
+  closeSidebar();
+}
+function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('open');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('open');}
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+  if(id==='modal-cita')populatePacSel();
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+function switchTab(el,panelId){
+  el.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('page-detalle').querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(panelId).classList.add('active');
+  if(panelId==='tab-bol')renderBoletasPac();
+}
+
+// ── TOAST ──
+function toast(msg,type='success'){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.className='toast '+type;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// ── DASHBOARD ──
+function updateDashboard(){
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('st-total').textContent=S.pacientes.length;
+  document.getElementById('st-hoy').textContent=S.historial.filter(h=>h.fecha===today).length;
+  document.getElementById('st-citas').textContent=S.citas.filter(c=>c.fecha===today).length;
+  const ingrHoy=S.cobros.filter(c=>c.fecha===today).reduce((a,c)=>a+(parseFloat(c.monto)||0),0);
+  document.getElementById('st-ingreso').textContent='S/ '+ingrHoy.toFixed(2);
+  document.getElementById('st-boletas').textContent=S.boletas.filter(b=>b.fecha===today).length;
+  renderActivity();renderDiagChart();renderSevChart();
+}
+function addAct(text,color='blue'){
+  S.actividad.unshift({text,color,time:new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})});
+  S.actividad=S.actividad.slice(0,20);save();
+  renderActivity();
+}
+function renderActivity(){
+  const el=document.getElementById('activity-list');
+  if(!S.actividad.length){el.innerHTML='<div class="empty"><i class="fas fa-history"></i><h3>Sin actividad</h3><p>Las acciones del sistema aparecerán aquí</p></div>';return;}
+  el.innerHTML=S.actividad.map(a=>`<div style="display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--gray-100)">
+    <div style="width:8px;height:8px;border-radius:50%;background:${a.color==='blue'?'var(--brand2)':a.color==='green'?'var(--green)':a.color==='amber'?'var(--amber)':a.color==='teal'?'var(--teal)':'var(--red)'};margin-top:4px;flex-shrink:0"></div>
+    <div style="font-size:12px;color:var(--gray-700);flex:1">${a.text}</div>
+    <div style="font-size:10px;color:var(--gray-400);white-space:nowrap">${a.time}</div>
+  </div>`).join('');
+}
+function renderDiagChart(){
+  const freq={};S.historial.forEach(h=>{if(h.diagnostico)freq[h.diagnostico]=(freq[h.diagnostico]||0)+1;});
+  const sorted=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const el=document.getElementById('diag-chart');
+  if(!sorted.length){el.innerHTML='<p style="font-size:12px;color:var(--gray-400)">Sin datos</p>';return;}
+  const max=sorted[0][1];
+  el.innerHTML=sorted.map(([k,v])=>`<div class="bar-row"><div class="bar-lbl" title="${k}">${k.slice(0,14)}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/max*100)}%"></div></div><div class="bar-val">${v}</div></div>`).join('');
+}
+function renderSevChart(){
+  const cnt={leve:0,moderado:0,grave:0,critico:0};
+  S.historial.forEach(h=>{if(h.gravedad)cnt[h.gravedad]=(cnt[h.gravedad]||0)+1;});
+  const total=Object.values(cnt).reduce((a,b)=>a+b,0);
+  const el=document.getElementById('sev-chart');
+  if(!total){el.innerHTML='<p style="font-size:12px;color:var(--gray-400)">Sin datos</p>';return;}
+  el.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    ${[['leve','#16a34a','🟢'],['moderado','#ca8a04','🟡'],['grave','#ea580c','🟠'],['critico','#dc2626','🔴']].map(([k,c,e])=>`
+    <div style="background:var(--gray-50);border-radius:9px;padding:11px;text-align:center;border:1.5px solid var(--gray-200)">
+      <div style="font-size:20px">${e}</div>
+      <div style="font-size:18px;font-weight:800;color:${c}">${cnt[k]}</div>
+      <div style="font-size:10px;color:var(--gray-500);text-transform:capitalize;font-weight:600">${k}</div>
+    </div>`).join('')}
+  </div>`;
+}
+function limpiarDia(){
+  if(!confirm('¿Limpiar la actividad del dashboard? Los datos clínicos NO se eliminarán.\n\nTambién se limpiarán las consultas, citas e ingresos del día de hoy. ¿Continuar?'))return;
+  const today=new Date().toISOString().split('T')[0];
+  S.actividad=[];
+  S.historial=S.historial.filter(h=>h.fecha!==today);
+  S.citas=S.citas.filter(c=>c.fecha!==today);
+  S.cobros=S.cobros.filter(c=>c.fecha!==today);
+  S.boletas=S.boletas.filter(b=>b.fecha!==today);
+  save();updateDashboard();
+  toast('Día actual limpiado','warn');
+}
+
+// ── ATENDER PACIENTE ──
+function iniciarAtencion(tipo){
+  atencionTipo=tipo;
+  document.getElementById('atender-panel').style.display='block';
+  document.getElementById('consulta-panel').style.display='none';
+  document.getElementById('atender-tipo-lbl').textContent=tipo==='concita'?'Buscar paciente con cita':'Buscar o registrar paciente';
+  document.getElementById('atender-search').value='';
+  document.getElementById('atender-results').innerHTML='';
+  document.getElementById('form-rapido').style.display='none';
+  atenderPacId=null;medsConsulta=[];resetConsultaForm();
+}
+function buscarParaAtender(q){
+  const el=document.getElementById('atender-results');
+  if(!q.trim()){el.innerHTML='';return;}
+  const res=S.pacientes.filter(p=>(p.nombres+' '+p.apellidos+(p.dni||'')).toLowerCase().includes(q.toLowerCase())).slice(0,6);
+  if(!res.length){el.innerHTML='<p style="font-size:12px;color:var(--gray-500);margin-top:8px">No se encontraron pacientes.</p>';return;}
+  el.innerHTML=res.map(p=>`<div class="pac-item" onclick="seleccionarParaAtender('${p.id}')">
+    <div class="pac-av" style="background:${pacColor(p.id)}">${initials(p.nombres+' '+p.apellidos)}</div>
+    <div class="pac-info"><h4>${p.nombres} ${p.apellidos}</h4><p>DNI: ${p.dni||'—'} · ${p.edad?p.edad+' años':''}</p></div>
+    <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();seleccionarParaAtender('${p.id}')"><i class="fas fa-user-check"></i> Seleccionar</button>
+  </div>`).join('');
+}
+function seleccionarParaAtender(id){
+  atenderPacId=id;
+  const p=S.pacientes.find(x=>x.id===id);
+  document.getElementById('atender-results').innerHTML='';
+  document.getElementById('atender-search').value='';
+  document.getElementById('pac-sel-lbl').textContent=p.nombres+' '+p.apellidos;
+  // set datetime
+  const now=new Date();
+  consultaInicioHora=now;
+  document.getElementById('consulta-fecha-lbl').textContent=now.toLocaleDateString('es-PE',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('consulta-hora-lbl').textContent=now.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('consulta-panel').style.display='block';
+  document.getElementById('form-rapido').style.display='none';
+  medsConsulta=[];renderMeds();
+}
+function mostrarFormRapido(){
+  const fr=document.getElementById('form-rapido');
+  fr.style.display=fr.style.display==='none'?'block':'none';
+}
+function registrarRapido(){
+  const nom=document.getElementById('rp-nom').value.trim();
+  const ape=document.getElementById('rp-ape').value.trim();
+  if(!nom||!ape){toast('Nombre y apellido requeridos','error');return;}
+  const p={id:Date.now()+'',nombres:nom,apellidos:ape,dni:document.getElementById('rp-dni').value,edad:document.getElementById('rp-edad').value,sexo:document.getElementById('rp-sex').value,telefono:document.getElementById('rp-tel').value,creado:new Date().toISOString()};
+  S.pacientes.unshift(p);save();
+  addAct(`Nuevo paciente <strong>${nom} ${ape}</strong> registrado`,'green');
+  seleccionarParaAtender(p.id);
+  document.getElementById('form-rapido').style.display='none';
+  toast('Paciente registrado');
+}
+function calcIMC(){
+  const peso=parseFloat(document.getElementById('v-peso').value);
+  const talla=parseFloat(document.getElementById('v-talla').value);
+  if(peso&&talla){
+    const imc=peso/(talla*talla);
+    document.getElementById('v-imc').value=imc.toFixed(1);
+    let cat='';let col='var(--green)';
+    if(imc<18.5){cat='Bajo peso';col='var(--amber)';}
+    else if(imc<25){cat='Normal';col='var(--green)';}
+    else if(imc<30){cat='Sobrepeso';col='var(--amber)';}
+    else{cat='Obesidad';col='var(--red)';}
+    const catEl=document.getElementById('v-imc-cat');
+    catEl.textContent=cat;catEl.style.color=col;
+    document.getElementById('v-imc').style.color=col;
+  }else{
+    document.getElementById('v-imc').value='';
+    document.getElementById('v-imc-cat').textContent='kg/m²';
+  }
+}
+function selSev(el,v){
+  sevSelected=v;document.getElementById('c-sev').value=v;
+  document.querySelectorAll('.sev-opt').forEach(o=>o.className='sev-opt');
+  el.classList.add('sel-'+v);
+}
+function agregarMed(){medsConsulta.push({med:'',dosis:'',freq:'',dur:'',ind:''});renderMeds();}
+function renderMeds(){
+  const el=document.getElementById('meds-list');
+  if(!medsConsulta.length){el.innerHTML='<p style="font-size:12px;color:var(--gray-400)">Ningún medicamento. Usa el botón "+" para agregar.</p>';return;}
+  el.innerHTML=medsConsulta.map((m,i)=>`
+    <div style="background:var(--gray-50);border:1.5px solid var(--gray-200);border-radius:10px;padding:12px 14px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">
+        <span style="font-size:11px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.05em">💊 Medicamento ${i+1}</span>
+        <button class="btn btn-icon btn-xs" style="background:var(--red-l);color:var(--red)" onclick="quitarMed(${i})"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="fgrid" style="gap:8px">
+        <div class="fg full"><label>Nombre del medicamento</label><input type="text" placeholder="Ej: Paracetamol 500mg" value="${m.med}" oninput="medsConsulta[${i}].med=this.value"></div>
+        <div class="fg"><label>Dosis</label><input type="text" placeholder="1 tableta" value="${m.dosis}" oninput="medsConsulta[${i}].dosis=this.value"></div>
+        <div class="fg"><label>Frecuencia</label><input type="text" placeholder="Cada 8h" value="${m.freq}" oninput="medsConsulta[${i}].freq=this.value"></div>
+        <div class="fg"><label>Duración</label><input type="text" placeholder="5 días" value="${m.dur}" oninput="medsConsulta[${i}].dur=this.value"></div>
+        <div class="fg full"><label>Indicaciones</label><input type="text" placeholder="Después de los alimentos" value="${m.ind}" oninput="medsConsulta[${i}].ind=this.value"></div>
+      </div>
+    </div>`).join('');
+}
+function quitarMed(i){medsConsulta.splice(i,1);renderMeds();}
+function resetConsultaForm(){
+  ['c-motivo','c-sint','c-diag','c-trat','c-obs','c-evol'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['v-pa','v-fc','v-sat','v-fr','v-temp','v-peso','v-talla','v-imc'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  const cp=document.getElementById('c-precio');if(cp)cp.value='0';
+  const pago=document.getElementById('c-pago');if(pago)pago.value='Efectivo';
+  const pobs=document.getElementById('c-pago-obs');if(pobs)pobs.value='';
+  document.getElementById('c-sev').value='leve';sevSelected='leve';
+  document.querySelectorAll('.sev-opt').forEach(o=>o.className='sev-opt');
+  medsConsulta=[];
+  const cat=document.getElementById('v-imc-cat');if(cat){cat.textContent='kg/m²';cat.style.color='';}
+}
+
+function finalizarConsulta(generarPDFCompleto,generarBoleta){
+  if(!atenderPacId){toast('Selecciona un paciente','error');return;}
+  const motivo=document.getElementById('c-motivo').value.trim();
+  const diag=document.getElementById('c-diag').value.trim();
+  if(!motivo||!diag){toast('Motivo y diagnóstico son requeridos','error');return;}
+  const now=consultaInicioHora||new Date();
+  const today=now.toISOString().split('T')[0];
+  const horaConsulta=now.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'});
+  const vitales={pa:document.getElementById('v-pa').value,fc:document.getElementById('v-fc').value,sat:document.getElementById('v-sat').value,fr:document.getElementById('v-fr').value,temp:document.getElementById('v-temp').value,peso:document.getElementById('v-peso').value,talla:document.getElementById('v-talla').value,imc:document.getElementById('v-imc').value};
+  const h={id:Date.now()+'',pacienteId:atenderPacId,fecha:today,hora:horaConsulta,fechaHora:now.toISOString(),motivo,diagnostico:diag,sintomas:document.getElementById('c-sint').value,tratamiento:document.getElementById('c-trat').value,observaciones:document.getElementById('c-obs').value,evolucion:document.getElementById('c-evol').value,gravedad:sevSelected||'leve',vitales,tipo:atencionTipo};
+  S.historial.push(h);
+  // recetas
+  const meds=[...medsConsulta];
+  meds.forEach(m=>{if(m.med.trim())S.recetas.push({id:Date.now()+'_'+Math.random(),pacienteId:atenderPacId,fecha:today,hora:horaConsulta,medicamento:m.med,dosis:m.dosis,frecuencia:m.freq,duracion:m.dur,indicaciones:m.ind});});
+  const precio=parseFloat(document.getElementById('c-precio').value)||0;
+  let boletaId=null;
+  if(precio>0){
+    const cobroId=Date.now()+'';
+    S.cobros.push({id:cobroId,pacienteId:atenderPacId,fecha:today,hora:horaConsulta,monto:precio,tipoPago:document.getElementById('c-pago').value,obs:document.getElementById('c-pago-obs').value,histId:h.id});
+    if(generarBoleta||generarPDFCompleto){
+      boletaId='B001-'+String(S.boletaSeq||1).padStart('5','0');
+      S.boletaSeq=(S.boletaSeq||1)+1;
+      const bol={id:boletaId,cobroId,pacienteId:atenderPacId,histId:h.id,fecha:today,hora:horaConsulta,monto:precio,tipoPago:document.getElementById('c-pago').value,obs:document.getElementById('c-pago-obs').value,diagnostico:diag,tratamiento:document.getElementById('c-trat').value,vitales,meds:[...meds]};
+      S.boletas.push(bol);
+      boletaActualId=boletaId;
+    }
+  }
+  const p=S.pacientes.find(x=>x.id===atenderPacId);
+  addAct(`Consulta: <strong>${p?.nombres||''} ${p?.apellidos||''}</strong> — ${diag} [${horaConsulta}]`,'blue');
+  save();
+  if(generarBoleta&&!generarPDFCompleto&&boletaId){
+    mostrarBoletaModal(boletaId);
+  }
+  if(generarPDFCompleto&&boletaId){
+    const bol=S.boletas.find(b=>b.id===boletaId);
+    generarPDFCompletoPaciente(h,p,meds,precio,bol);
+  }
+  resetConsultaForm();
+  document.getElementById('consulta-panel').style.display='none';
+  document.getElementById('atender-panel').style.display='none';
+  atenderPacId=null;consultaInicioHora=null;
+  updateDashboard();
+  toast('Consulta guardada exitosamente');
+}
+function cancelarAtencion(){
+  document.getElementById('atender-panel').style.display='none';
+  document.getElementById('consulta-panel').style.display='none';
+  atenderPacId=null;consultaInicioHora=null;
+  resetConsultaForm();
+}
+function atenderDesdeDetalle(){
+  if(!currentPacId)return;
+  gotoPage('atender');atencionTipo='sincita';
+  document.getElementById('atender-panel').style.display='block';
+  document.getElementById('form-rapido').style.display='none';
+  const p=S.pacientes.find(x=>x.id===currentPacId);
+  document.getElementById('atender-search').value=p?p.nombres+' '+p.apellidos:'';
+  buscarParaAtender(p?p.nombres+' '+p.apellidos:'');
+}
+
+// ── BOLETA MODAL ──
+function mostrarBoletaModal(boletaId){
+  const bol=S.boletas.find(b=>b.id===boletaId);
+  if(!bol)return;
+  boletaActualId=boletaId;
+  const p=S.pacientes.find(x=>x.id===bol.pacienteId);
+  const d=S.doctor;
+  const igv=(bol.monto/1.18*0.18);
+  const base=(bol.monto/1.18);
+  document.getElementById('modal-boleta-content').innerHTML=`
+    <div style="background:#f8fafc;border:2px solid var(--gray-200);border-radius:12px;padding:20px;font-size:13px">
+      <!-- Header boleta -->
+      <div style="text-align:center;border-bottom:2px solid var(--brand);padding-bottom:14px;margin-bottom:14px">
+        <div style="display:inline-block;background:var(--brand);color:#fff;font-size:10px;font-weight:800;padding:4px 16px;border-radius:4px;letter-spacing:.1em;margin-bottom:8px">BOLETA DE VENTA ELECTRÓNICA</div>
+        <div style="font-size:11px;font-weight:700;color:var(--gray-500)">RUC: ${d.ruc||'10467573581'}</div>
+        <div style="font-size:11px;color:var(--gray-500)">N° ${bol.id}</div>
+      </div>
+      <!-- Emisor -->
+      <div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px dashed var(--gray-300)">
+        <div style="font-weight:800;font-size:14px;color:var(--brand);margin-bottom:3px">${d.nombre.toUpperCase()}</div>
+        <div style="font-size:11px;color:var(--gray-600)">${d.especialidad} · ${d.cmp}</div>
+        <div style="font-size:11px;color:var(--gray-600)">${d.dir||'Lima, Perú'}</div>
+      </div>
+      <!-- Paciente -->
+      <div style="background:var(--brand-light);border-radius:8px;padding:10px 12px;margin-bottom:12px">
+        <table style="width:100%;font-size:11px;border-collapse:collapse">
+          <tr><td style="color:var(--gray-500);padding:2px 0;width:120px">Paciente</td><td style="font-weight:700;color:var(--gray-900)">${p?p.nombres+' '+p.apellidos:'—'}</td></tr>
+          <tr><td style="color:var(--gray-500);padding:2px 0">DNI</td><td style="font-weight:600">${p?.dni||'—'}</td></tr>
+          <tr><td style="color:var(--gray-500);padding:2px 0">Fecha Emisión</td><td style="font-weight:600">${bol.fecha} ${bol.hora||''}</td></tr>
+          <tr><td style="color:var(--gray-500);padding:2px 0">Modalidad de Pago</td><td style="font-weight:600">${bol.tipoPago||'Efectivo'}</td></tr>
+          <tr><td style="color:var(--gray-500);padding:2px 0">Moneda</td><td style="font-weight:600">SOL</td></tr>
+        </table>
+      </div>
+      <!-- Items -->
+      <table style="width:100%;font-size:11px;border-collapse:collapse;margin-bottom:10px">
+        <thead><tr style="background:var(--gray-100)">
+          <th style="padding:7px 8px;text-align:left;font-size:10px;color:var(--gray-500);text-transform:uppercase;border-bottom:1px solid var(--gray-200)">Código</th>
+          <th style="padding:7px 8px;text-align:left;font-size:10px;color:var(--gray-500);text-transform:uppercase;border-bottom:1px solid var(--gray-200)">Descripción</th>
+          <th style="padding:7px 8px;text-align:right;font-size:10px;color:var(--gray-500);text-transform:uppercase;border-bottom:1px solid var(--gray-200)">Cant.</th>
+          <th style="padding:7px 8px;text-align:right;font-size:10px;color:var(--gray-500);text-transform:uppercase;border-bottom:1px solid var(--gray-200)">Precio</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td style="padding:8px;color:var(--gray-600)">331274</td>
+            <td style="padding:8px;font-weight:600">Atención Médica<br><span style="font-size:10px;color:var(--gray-500);font-weight:400">${bol.diagnostico||''}</span></td>
+            <td style="padding:8px;text-align:right">1.00</td>
+            <td style="padding:8px;text-align:right;font-weight:700">S/ ${parseFloat(bol.monto).toFixed(2)}</td>
+          </tr>
+        </tbody>
+      </table>
+      <!-- Totales -->
+      <div style="border-top:2px solid var(--gray-200);padding-top:10px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;padding:2px 0"><span style="color:var(--gray-500)">Valor Venta Gravada</span><span>S/ ${base.toFixed(2)}</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;padding:2px 0"><span style="color:var(--gray-500)">IGV (18%)</span><span>S/ ${igv.toFixed(2)}</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;padding:6px 0;border-top:1px solid var(--gray-200);margin-top:4px;color:var(--brand)"><span>IMPORTE TOTAL</span><span>S/ ${parseFloat(bol.monto).toFixed(2)}</span></div>
+      </div>
+      <div style="text-align:center;font-size:10px;font-weight:700;color:var(--gray-600);margin-top:8px;padding-top:8px;border-top:1px dashed var(--gray-300)">SON: ${montoALetras(bol.monto)}</div>
+      <div style="text-align:center;font-size:10px;color:var(--gray-400);margin-top:6px">Diagnóstico: ${bol.diagnostico||'—'} · Tratamiento: ${bol.tratamiento||'—'}</div>
+      <div style="text-align:center;font-size:9px;color:var(--gray-400);margin-top:4px">Documento generado por Sistema de Gestión Clínica · ${new Date().toLocaleString('es-PE')}</div>
+    </div>
+  `;
+  openModal('modal-boleta');
+}
+function imprimirBoletaActual(){
+  if(!boletaActualId)return;
+  const bol=S.boletas.find(b=>b.id===boletaActualId);
+  if(!bol)return;
+  const p=S.pacientes.find(x=>x.id===bol.pacienteId);
+  generarPDFBoleta(bol,p);
+}
+function montoALetras(monto){
+  const n=Math.floor(monto);
+  const dec=Math.round((monto-n)*100);
+  const nums=['','UN','DOS','TRES','CUATRO','CINCO','SEIS','SIETE','OCHO','NUEVE','DIEZ','ONCE','DOCE','TRECE','CATORCE','QUINCE','DIECISÉIS','DIECISIETE','DIECIOCHO','DIECINUEVE','VEINTE'];
+  const tens=['','','VEINTI','TREINTA','CUARENTA','CINCUENTA','SESENTA','SETENTA','OCHENTA','NOVENTA'];
+  function conv(n){
+    if(n===0)return'CERO';if(n<=20)return nums[n];
+    if(n<30)return'VEINTI'+nums[n-20];
+    if(n<100)return tens[Math.floor(n/10)]+(n%10?' Y '+nums[n%10]:'');
+    if(n===100)return'CIEN';
+    if(n<200)return'CIENTO '+(n>100?conv(n-100):'');
+    const hundreds=['','CIEN','DOSCIENTOS','TRESCIENTOS','CUATROCIENTOS','QUINIENTOS','SEISCIENTOS','SETECIENTOS','OCHOCIENTOS','NOVECIENTOS'];
+    return hundreds[Math.floor(n/100)]+(n%100?' '+conv(n%100):'');
+  }
+  return conv(n)+' CON '+String(dec).padStart(2,'0')+'/100 SOLES';
+}
+
+// ── BOLETAS PAGE ──
+function filtrarBoletas(per,btn){
+  boletaPeriodo=per;
+  if(btn){document.querySelectorAll('#page-boletas .range-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+  const bols=filtrarPorPeriodo(S.boletas,per).sort((a,b)=>b.fecha>a.fecha?1:-1);
+  const el=document.getElementById('boletas-list');
+  if(!bols.length){el.innerHTML='<div class="empty"><i class="fas fa-receipt"></i><h3>Sin boletas en este período</h3><p>Las boletas se generan al atender un paciente</p></div>';return;}
+  el.innerHTML=bols.map(b=>{
+    const p=S.pacientes.find(x=>x.id===b.pacienteId);
+    return `<div class="boleta-card" onclick="mostrarBoletaModal('${b.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.05em">📄 Boleta ${b.id}</div>
+          <h4 style="font-size:14px;font-weight:800;color:var(--gray-900);margin-top:2px">${p?p.nombres+' '+p.apellidos:'—'}</h4>
+          <p style="font-size:11px;color:var(--gray-500);margin-top:2px">${b.fecha} ${b.hora||''} · ${b.tipoPago} · ${b.diagnostico||''}</p>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:20px;font-weight:800;color:var(--green)">S/ ${parseFloat(b.monto).toFixed(2)}</div>
+          <button class="btn btn-teal btn-xs" style="margin-top:6px" onclick="event.stopPropagation();imprimirBoleta('${b.id}')"><i class="fas fa-print"></i> PDF</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function imprimirBoleta(id){
+  const bol=S.boletas.find(b=>b.id===id);if(!bol)return;
+  const p=S.pacientes.find(x=>x.id===bol.pacienteId);
+  generarPDFBoleta(bol,p);
+}
+function renderBoletasPac(){
+  if(!currentPacId)return;
+  const bols=S.boletas.filter(b=>b.pacienteId===currentPacId).sort((a,b)=>b.fecha>a.fecha?1:-1);
+  const el=document.getElementById('boletas-pac-items');
+  if(!bols.length){el.innerHTML='<div class="empty"><i class="fas fa-receipt"></i><h3>Sin boletas</h3><p>Las boletas se generan al atender al paciente</p></div>';return;}
+  el.innerHTML=bols.map(b=>`
+    <div class="boleta-card" onclick="mostrarBoletaModal('${b.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--teal)">📄 ${b.id}</div>
+          <div style="font-size:13px;font-weight:700;color:var(--gray-900);margin-top:2px">${b.fecha} ${b.hora||''}</div>
+          <div style="font-size:11px;color:var(--gray-500)">${b.diagnostico||'Atención médica'} · ${b.tipoPago}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:18px;font-weight:800;color:var(--green)">S/ ${parseFloat(b.monto).toFixed(2)}</div>
+          <button class="btn btn-teal btn-xs" style="margin-top:5px" onclick="event.stopPropagation();imprimirBoleta('${b.id}')"><i class="fas fa-print"></i> PDF</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ── PACIENTES ──
+const COLORS=['#2563EB','#059669','#D97706','#DC2626','#7C3AED','#DB2777','#0891B2','#0D9488'];
+function pacColor(id){return COLORS[parseInt(id||0)%COLORS.length];}
+function abrirModalPac(){
+  document.getElementById('mpac-id').value='';
+  document.getElementById('mpac-title').textContent='Nuevo paciente';
+  ['mpac-nom','mpac-ape','mpac-dni','mpac-edad','mpac-tel','mpac-dir','mpac-email','mpac-emer'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('mpac-sex').value='';
+  openModal('modal-paciente');
+}
+function guardarPaciente(){
+  const nom=document.getElementById('mpac-nom').value.trim();
+  const ape=document.getElementById('mpac-ape').value.trim();
+  if(!nom||!ape){toast('Nombre y apellido requeridos','error');return;}
+  const id=document.getElementById('mpac-id').value;
+  const data={id:id||Date.now()+'',nombres:nom,apellidos:ape,dni:document.getElementById('mpac-dni').value,edad:document.getElementById('mpac-edad').value,sexo:document.getElementById('mpac-sex').value,telefono:document.getElementById('mpac-tel').value,direccion:document.getElementById('mpac-dir').value,email:document.getElementById('mpac-email').value,emergencia:document.getElementById('mpac-emer').value,creado:id?undefined:new Date().toISOString()};
+  if(id){const i=S.pacientes.findIndex(p=>p.id===id);if(i>=0){data.creado=S.pacientes[i].creado;S.pacientes[i]=data;}addAct(`Paciente <strong>${nom} ${ape}</strong> actualizado`,'amber');}
+  else{S.pacientes.unshift(data);addAct(`Nuevo paciente <strong>${nom} ${ape}</strong>`,'green');}
+  save();closeModal('modal-paciente');renderPacientes();updateDashboard();
+  toast(id?'Paciente actualizado':'Paciente registrado');
+}
+function renderPacientes(){
+  const q=(document.getElementById('pac-search')?.value||'').toLowerCase();
+  const sex=document.getElementById('filter-sex')?.value||'';
+  let list=S.pacientes.filter(p=>{
+    const match=!q||(p.nombres+' '+p.apellidos+(p.dni||'')).toLowerCase().includes(q)||S.historial.some(h=>h.pacienteId===p.id&&(h.diagnostico||'').toLowerCase().includes(q));
+    return match&&(!sex||p.sexo===sex);
+  });
+  const el=document.getElementById('pac-list');
+  if(!list.length){el.innerHTML=`<div class="empty"><i class="fas fa-users"></i><h3>${S.pacientes.length?'Sin resultados':'Sin pacientes'}</h3><p>${S.pacientes.length?'Intenta con otro término':'Registra el primer paciente'}</p></div>`;return;}
+  el.innerHTML=list.map(p=>{
+    const ult=S.historial.filter(h=>h.pacienteId===p.id).sort((a,b)=>b.fecha>a.fecha?1:-1)[0];
+    const bolCount=S.boletas.filter(b=>b.pacienteId===p.id).length;
+    return `<div class="pac-item" onclick="verPaciente('${p.id}')">
+      <div class="pac-av" style="background:${pacColor(p.id)}">${initials(p.nombres+' '+p.apellidos)}</div>
+      <div class="pac-info">
+        <h4>${p.nombres} ${p.apellidos}</h4>
+        <p>DNI: ${p.dni||'—'} · ${p.sexo==='M'?'♂ Masc.':p.sexo==='F'?'♀ Fem.':'—'} · ${p.edad?p.edad+' años':'—'}${ult?' · Última: '+ult.fecha:' · Sin consultas'}${bolCount?' · <span style="color:var(--teal)">'+bolCount+' boleta'+(bolCount>1?'s':'')+'</span>':''}</p>
+      </div>
+      <div class="pac-actions" onclick="event.stopPropagation()">
+        <button class="btn btn-outline btn-icon btn-sm" title="Editar" onclick="editarPaciente('${p.id}')"><i class="fas fa-edit"></i></button>
+        <button class="btn btn-icon btn-sm" style="background:var(--red-l);color:var(--red)" title="Eliminar" onclick="eliminarPaciente('${p.id}')"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function verPaciente(id){
+  currentPacId=id;
+  const p=S.pacientes.find(x=>x.id===id);if(!p)return;
+  document.getElementById('det-titulo').textContent=p.nombres+' '+p.apellidos;
+  document.getElementById('det-nombre').textContent=p.nombres+' '+p.apellidos;
+  document.getElementById('det-sub').textContent=(p.dni?'DNI: '+p.dni:'')+' · '+(p.sexo==='M'?'Masculino':p.sexo==='F'?'Femenino':'—')+' · '+(p.edad?p.edad+' años':'—');
+  document.getElementById('det-avatar').textContent=initials(p.nombres+' '+p.apellidos);
+  document.getElementById('det-info').innerHTML=`
+    <div class="info-item"><label>DNI</label><p>${p.dni||'—'}</p></div>
+    <div class="info-item"><label>Edad</label><p>${p.edad?p.edad+' años':'—'}</p></div>
+    <div class="info-item"><label>Sexo</label><p>${p.sexo==='M'?'Masculino':p.sexo==='F'?'Femenino':'—'}</p></div>
+    <div class="info-item"><label>Teléfono</label><p>${p.telefono||'—'}</p></div>
+    <div class="info-item"><label>Correo</label><p>${p.email||'—'}</p></div>
+    <div class="info-item"><label>Dirección</label><p>${p.direccion||'—'}</p></div>
+    <div class="info-item"><label>Emergencia</label><p>${p.emergencia||'—'}</p></div>`;
+  renderHistDet();renderRecDet();renderBoletasPac();renderCitDet();
+  gotoPage('detalle');
+  document.querySelectorAll('#page-detalle .tab').forEach((t,i)=>t.classList.toggle('active',i===0));
+  document.querySelectorAll('#page-detalle .tab-panel').forEach((t,i)=>t.classList.toggle('active',i===0));
+}
+function editarPaciente(id){
+  const p=S.pacientes.find(x=>x.id===id);if(!p)return;
+  document.getElementById('mpac-id').value=p.id;
+  document.getElementById('mpac-nom').value=p.nombres;
+  document.getElementById('mpac-ape').value=p.apellidos;
+  document.getElementById('mpac-dni').value=p.dni||'';
+  document.getElementById('mpac-edad').value=p.edad||'';
+  document.getElementById('mpac-sex').value=p.sexo||'';
+  document.getElementById('mpac-tel').value=p.telefono||'';
+  document.getElementById('mpac-dir').value=p.direccion||'';
+  document.getElementById('mpac-email').value=p.email||'';
+  document.getElementById('mpac-emer').value=p.emergencia||'';
+  document.getElementById('mpac-title').textContent='Editar paciente';
+  openModal('modal-paciente');
+}
+function editarPacienteActual(){if(currentPacId)editarPaciente(currentPacId);}
+function eliminarPaciente(id){
+  if(!confirm('¿Mover este paciente a la papelera?'))return;
+  const p=S.pacientes.find(x=>x.id===id);if(!p)return;
+  S.papelera.push({...p,eliminado:new Date().toISOString()});
+  S.pacientes=S.pacientes.filter(x=>x.id!==id);
+  addAct(`Paciente <strong>${p.nombres} ${p.apellidos}</strong> eliminado`,'red');
+  save();renderPacientes();updateDashboard();updateTrashBadge();
+  toast('Movido a papelera','warn');
+}
+
+// ── HISTORIAL DET ──
+const SEVI={leve:'b-leve 🟢 Leve',moderado:'b-moderado 🟡 Moderado',grave:'b-grave 🟠 Grave',critico:'b-critico 🔴 Crítico'};
+function renderHistDet(){
+  if(!currentPacId)return;
+  const items=S.historial.filter(h=>h.pacienteId===currentPacId).sort((a,b)=>{
+    const da=a.fechaHora||a.fecha;const db=b.fechaHora||b.fecha;
+    return da>db?-1:da<db?1:0;
+  });
+  document.getElementById('hist-count').textContent=items.length+' consulta'+(items.length!==1?'s':'');
+  const el=document.getElementById('historial-items');
+  if(!items.length){el.innerHTML='<div class="empty"><i class="fas fa-file-medical"></i><h3>Sin consultas registradas</h3><p>Las consultas aparecerán aquí de más reciente a más antigua</p></div>';return;}
+
+  // Group by year-month
+  const grupos={};
+  const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  items.forEach(h=>{
+    const d=new Date(h.fecha+'T00:00:00');
+    const key=d.getFullYear()+'-'+String(d.getMonth()).padStart(2,'0');
+    const lbl=MESES[d.getMonth()]+' '+d.getFullYear();
+    if(!grupos[key])grupos[key]={lbl,items:[]};
+    grupos[key].items.push(h);
+  });
+
+  let html='';
+  Object.keys(grupos).sort((a,b)=>b.localeCompare(a)).forEach(key=>{
+    const g=grupos[key];
+    html+=`<div style="margin-bottom:6px;margin-top:18px;display:flex;align-items:center;gap:10px">
+      <div style="background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-size:11px;font-weight:800;padding:4px 14px;border-radius:20px;letter-spacing:.04em;box-shadow:0 2px 8px rgba(37,99,235,.25)">${g.lbl}</div>
+      <div style="flex:1;height:1px;background:var(--gray-200)"></div>
+      <div style="font-size:10px;color:var(--gray-400);font-weight:600">${g.items.length} consulta${g.items.length!==1?'s':''}</div>
+    </div>`;
+    g.items.forEach(h=>{
+      const sv=SEVI[h.gravedad]||SEVI.leve;const [cls,...rest]=sv.split(' ');
+      const v=h.vitales||{};
+      const vItems=[v.pa&&{lbl:'P.A.',val:v.pa,u:'mmHg'},v.fc&&{lbl:'F.C.',val:v.fc,u:'lpm'},v.sat&&{lbl:'SatO₂',val:v.sat,u:'%'},v.temp&&{lbl:'Temp.',val:v.temp,u:'°C'},v.peso&&{lbl:'Peso',val:v.peso,u:'kg'},v.talla&&{lbl:'Talla',val:v.talla,u:'m'},v.imc&&{lbl:'IMC',val:v.imc,u:'kg/m²'}].filter(Boolean);
+      const bol=S.boletas.find(b=>b.histId===h.id);
+      const cobro=S.cobros.find(c=>c.histId===h.id);
+      const monto=bol?bol.monto:(cobro?cobro.monto:null);
+      const d=new Date(h.fecha+'T00:00:00');
+      const diaNom=d.toLocaleDateString('es-PE',{weekday:'short'});
+      html+=`<div class="hist-item" style="margin-bottom:8px">
+        <div class="hist-hd" onclick="toggleHist(this)">
+          <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+              <div style="background:var(--brand-light);border:1.5px solid var(--brand-mid);border-radius:8px;padding:5px 10px;text-align:center;min-width:52px">
+                <div style="font-size:16px;font-weight:800;color:var(--brand2);line-height:1">${d.getDate()}</div>
+                <div style="font-size:9px;font-weight:700;color:var(--brand);text-transform:uppercase">${diaNom}</div>
+              </div>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:13px;font-weight:700;color:var(--gray-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h.diagnostico}</div>
+              <div style="font-size:11px;color:var(--gray-500);margin-top:2px">${h.hora||''} ${h.motivo?'· '+h.motivo:''}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+              ${h.tipo==='sincita'?'<span style="font-size:10px;background:var(--amber-l);color:var(--amber);padding:2px 8px;border-radius:10px;font-weight:700">Espontáneo</span>':''}
+              ${bol?`<span style="font-size:10px;background:var(--teal-l);color:var(--teal);padding:2px 8px;border-radius:10px;font-weight:700">📄 ${bol.id}</span>`:''}
+              ${monto?`<span style="font-size:10px;background:var(--green-l);color:var(--green);padding:2px 8px;border-radius:10px;font-weight:700">S/ ${parseFloat(monto).toFixed(2)}</span>`:''}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;margin-left:8px">
+            <span class="badge ${cls}">${rest.join(' ')}</span>
+            ${bol?`<button class="btn btn-icon btn-xs" style="background:var(--teal-l);color:var(--teal)" title="Ver boleta" onclick="mostrarBoletaModal('${bol.id}');event.stopPropagation()"><i class="fas fa-receipt"></i></button>`:''}
+            <button class="btn btn-icon btn-xs" style="background:var(--brand-light);color:var(--brand2)" title="PDF consulta" onclick="generarPDFHist('${h.id}',event)"><i class="fas fa-file-pdf"></i></button>
+            <button class="btn btn-icon btn-xs" style="background:var(--red-l);color:var(--red)" title="Eliminar" onclick="eliminarHist('${h.id}',event)"><i class="fas fa-trash"></i></button>
+            <i class="fas fa-chevron-down" style="color:var(--gray-400);font-size:11px;transition:.2s"></i>
+          </div>
+        </div>
+        <div class="hist-body">
+          ${vItems.length?`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+            ${vItems.map(vi=>`<div style="background:var(--brand-light);border:1px solid var(--brand-mid);border-radius:8px;padding:8px 12px;text-align:center;min-width:72px">
+              <div style="font-size:9px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px">${vi.lbl}</div>
+              <div style="font-size:15px;font-weight:800;color:var(--brand2);line-height:1">${vi.val}</div>
+              <div style="font-size:9px;color:var(--gray-400);margin-top:2px">${vi.u}</div>
+            </div>`).join('')}
+          </div>`:''}
+          <div class="h-grid">
+            ${h.motivo?`<div class="hf"><label>Motivo</label><p>${h.motivo}</p></div>`:''}
+            ${h.sintomas?`<div class="hf"><label>Síntomas</label><p>${h.sintomas}</p></div>`:''}
+            ${h.diagnostico?`<div class="hf"><label>Diagnóstico</label><p style="font-weight:700;color:var(--brand)">${h.diagnostico}</p></div>`:''}
+            ${h.tratamiento?`<div class="hf"><label>Tratamiento</label><p>${h.tratamiento}</p></div>`:''}
+            ${h.observaciones?`<div class="hf"><label>Observaciones</label><p>${h.observaciones}</p></div>`:''}
+            ${h.evolucion?`<div class="hf"><label>Evolución</label><p>${h.evolucion}</p></div>`:''}
+          </div>
+          ${monto?`<div style="margin-top:12px;background:var(--green-l);border:1px solid #6ee7b7;border-radius:9px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:8px"><i class="fas fa-coins" style="color:var(--green)"></i><span style="font-size:12px;color:var(--green);font-weight:600">${bol?bol.id:'Cobro'} · ${bol?bol.tipoPago:'—'}</span></div>
+            <div>
+              <span style="font-size:11px;color:var(--gray-500)">Base: S/ ${(parseFloat(monto)/1.18).toFixed(2)} + IGV 18%: S/ ${(parseFloat(monto)/1.18*0.18).toFixed(2)}</span>
+              <span style="font-size:14px;font-weight:800;color:var(--green);margin-left:10px">Total: S/ ${parseFloat(monto).toFixed(2)}</span>
+            </div>
+          </div>`:''}
+        </div>
+      </div>`;
+    });
+  });
+  el.innerHTML=html;
+}
+function toggleHist(el){
+  const body=el.nextElementSibling;
+  body.classList.toggle('open');
+  const icon=el.querySelector('.fa-chevron-down');
+  if(icon)icon.style.transform=body.classList.contains('open')?'rotate(180deg)':'';
+}
+function eliminarHist(id,e){e.stopPropagation();if(!confirm('¿Eliminar esta consulta?'))return;S.historial=S.historial.filter(h=>h.id!==id);save();renderHistDet();renderHistorialGlobal();updateDashboard();toast('Consulta eliminada','warn');}
+function generarPDFHist(histId,e){
+  e.stopPropagation();
+  const h=S.historial.find(x=>x.id===histId);if(!h)return;
+  const p=S.pacientes.find(x=>x.id===h.pacienteId);
+  const recs=S.recetas.filter(r=>r.pacienteId===h.pacienteId&&r.fecha===h.fecha);
+  const bol=S.boletas.find(b=>b.histId===h.id);
+  generarPDFCompletoPaciente(h,p,recs,null,bol);
+}
+
+// ── HISTORIAL GLOBAL ──
+function renderHistorialGlobal(){
+  // Populate patient filter
+  const selPac=document.getElementById('hist-filter-pac');
+  const selMes=document.getElementById('hist-filter-mes');
+  if(!selPac||!selMes)return;
+  const prevPac=selPac.value;const prevMes=selMes.value;
+  selPac.innerHTML='<option value="">Todos los pacientes</option>'+S.pacientes.map(p=>`<option value="${p.id}">${p.nombres} ${p.apellidos}</option>`).join('');
+  selPac.value=prevPac;
+  // Month options from historial
+  const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const mesesSet=new Set();
+  S.historial.forEach(h=>{const d=new Date(h.fecha+'T00:00:00');mesesSet.add(d.getFullYear()+'-'+String(d.getMonth()).padStart(2,'0'));});
+  const mesesArr=[...mesesSet].sort((a,b)=>b.localeCompare(a));
+  selMes.innerHTML='<option value="">Todos los meses</option>'+mesesArr.map(m=>{const[y,mo]=m.split('-');return`<option value="${m}">${MESES[parseInt(mo)]} ${y}</option>`;}).join('');
+  selMes.value=prevMes;
+
+  let items=S.historial.sort((a,b)=>{
+    const da=a.fechaHora||a.fecha;const db=b.fechaHora||b.fecha;
+    return da>db?-1:da<db?1:0;
+  });
+  if(prevPac)items=items.filter(h=>h.pacienteId===prevPac);
+  if(prevMes){const[fy,fm]=prevMes.split('-');items=items.filter(h=>{const d=new Date(h.fecha+'T00:00:00');return d.getFullYear()===parseInt(fy)&&d.getMonth()===parseInt(fm);});}
+
+  const cont=document.getElementById('historial-global-content');
+  if(!items.length){cont.innerHTML='<div class="card"><div class="card-body"><div class="empty"><i class="fas fa-file-medical"></i><h3>Sin consultas en este período</h3><p>Ajusta los filtros o registra consultas desde "Atender Paciente"</p></div></div></div>';return;}
+
+  // Group by year-month
+  const grupos={};
+  items.forEach(h=>{
+    const d=new Date(h.fecha+'T00:00:00');
+    const key=d.getFullYear()+'-'+String(d.getMonth()).padStart(2,'0');
+    const lbl=MESES[d.getMonth()]+' '+d.getFullYear();
+    if(!grupos[key])grupos[key]={lbl,items:[]};
+    grupos[key].items.push(h);
+  });
+
+  let html=`<div style="font-size:12px;color:var(--gray-500);margin-bottom:12px;font-weight:600">${items.length} consulta${items.length!==1?'s':''} encontrada${items.length!==1?'s':''}</div>`;
+  Object.keys(grupos).sort((a,b)=>b.localeCompare(a)).forEach(key=>{
+    const g=grupos[key];
+    html+=`<div style="margin-bottom:6px;margin-top:16px;display:flex;align-items:center;gap:10px">
+      <div style="background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-size:11px;font-weight:800;padding:4px 16px;border-radius:20px;letter-spacing:.04em;box-shadow:0 2px 8px rgba(37,99,235,.25)">${g.lbl}</div>
+      <div style="flex:1;height:1px;background:var(--gray-200)"></div>
+      <div style="font-size:10px;color:var(--gray-400);font-weight:600">${g.items.length} consulta${g.items.length!==1?'s':''}</div>
+    </div>`;
+    g.items.forEach(h=>{
+      const p=S.pacientes.find(x=>x.id===h.pacienteId);
+      const bol=S.boletas.find(b=>b.histId===h.id);
+      const cobro=S.cobros.find(c=>c.histId===h.id);
+      const monto=bol?bol.monto:(cobro?cobro.monto:null);
+      const sv=SEVI[h.gravedad]||SEVI.leve;const [cls,...rest]=sv.split(' ');
+      const d=new Date(h.fecha+'T00:00:00');
+      html+=`<div class="hist-item card" style="margin-bottom:8px;border-radius:11px;overflow:hidden">
+        <div class="hist-hd" onclick="toggleHist(this)" style="padding:13px 16px">
+          <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;flex-wrap:wrap">
+            <div style="background:var(--brand-light);border:1.5px solid var(--brand-mid);border-radius:8px;padding:5px 10px;text-align:center;min-width:48px;flex-shrink:0">
+              <div style="font-size:16px;font-weight:800;color:var(--brand2);line-height:1">${d.getDate()}</div>
+              <div style="font-size:9px;font-weight:700;color:var(--brand);text-transform:uppercase">${d.toLocaleDateString('es-PE',{weekday:'short'})}</div>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:13px;font-weight:700;color:var(--gray-900)">${h.diagnostico}</div>
+              <div style="font-size:11px;color:var(--gray-500);margin-top:2px">
+                ${p?`<strong>${p.nombres} ${p.apellidos}</strong> ·`:''} ${h.hora||''} ${h.motivo?'· '+h.motivo:''}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+              ${bol?`<span style="font-size:10px;background:var(--teal-l);color:var(--teal);padding:2px 8px;border-radius:10px;font-weight:700">📄 ${bol.id}</span>`:''}
+              ${monto?`<span style="font-size:10px;background:var(--green-l);color:var(--green);padding:2px 8px;border-radius:10px;font-weight:700">S/ ${parseFloat(monto).toFixed(2)}</span>`:''}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;margin-left:8px">
+            <span class="badge ${cls}">${rest.join(' ')}</span>
+            ${p?`<button class="btn btn-outline btn-xs" onclick="verPaciente('${p.id}');event.stopPropagation()" title="Ver paciente"><i class="fas fa-user"></i></button>`:''}
+            <button class="btn btn-icon btn-xs" style="background:var(--brand-light);color:var(--brand2)" title="PDF" onclick="generarPDFHist('${h.id}',event)"><i class="fas fa-file-pdf"></i></button>
+            <i class="fas fa-chevron-down" style="color:var(--gray-400);font-size:11px;transition:.2s"></i>
+          </div>
+        </div>
+        <div class="hist-body" style="padding:15px 16px">
+          <div class="h-grid">
+            ${h.motivo?`<div class="hf"><label>Motivo</label><p>${h.motivo}</p></div>`:''}
+            ${h.sintomas?`<div class="hf"><label>Síntomas</label><p>${h.sintomas}</p></div>`:''}
+            ${h.tratamiento?`<div class="hf"><label>Tratamiento</label><p>${h.tratamiento}</p></div>`:''}
+            ${h.observaciones?`<div class="hf"><label>Observaciones</label><p>${h.observaciones}</p></div>`:''}
+          </div>
+          ${monto?`<div style="margin-top:10px;background:var(--green-l);border:1px solid #6ee7b7;border-radius:8px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px">
+            <span style="font-size:12px;color:var(--green);font-weight:600"><i class="fas fa-coins" style="margin-right:5px"></i>${bol?bol.id+' · ':''} ${bol?bol.tipoPago:'Cobro'}</span>
+            <span style="font-size:12px;color:var(--gray-500)">Base S/ ${(parseFloat(monto)/1.18).toFixed(2)} + IGV S/ ${(parseFloat(monto)/1.18*0.18).toFixed(2)} = <strong style="color:var(--green)">S/ ${parseFloat(monto).toFixed(2)}</strong></span>
+          </div>`:''}
+        </div>
+      </div>`;
+    });
+  });
+  cont.innerHTML=html;
+}
+
+// ── RECETAS DET ──
+function renderRecDet(){
+  if(!currentPacId)return;
+  const items=S.recetas.filter(r=>r.pacienteId===currentPacId).sort((a,b)=>b.fecha>a.fecha?1:-1);
+  const el=document.getElementById('recetas-items');
+  if(!items.length){el.innerHTML='<div class="empty"><i class="fas fa-prescription-bottle-alt"></i><h3>Sin recetas</h3></div>';return;}
+  el.innerHTML=items.map(r=>`<div class="rec-item">
+    <div style="font-size:22px">💊</div>
+    <div class="rec-info" style="flex:1">
+      <h4>${r.medicamento}</h4>
+      <p>${[r.dosis,r.frecuencia,r.duracion].filter(Boolean).join(' · ')}${r.indicaciones?' — '+r.indicaciones:''}</p>
+      <p style="color:var(--gray-400);font-size:10px;margin-top:2px">${r.fecha}${r.hora?' '+r.hora:''}</p>
+    </div>
+    <button class="btn btn-icon btn-xs" style="background:var(--red-l);color:var(--red)" onclick="eliminarRec('${r.id}')"><i class="fas fa-trash"></i></button>
+  </div>`).join('');
+}
+function eliminarRec(id){if(!confirm('¿Eliminar receta?'))return;S.recetas=S.recetas.filter(r=>r.id!==id);save();renderRecDet();toast('Receta eliminada','warn');}
+
+// ── CITAS ──
+function populatePacSel(){
+  const sel=document.getElementById('mcit-pac');
+  sel.innerHTML='<option value="">Seleccionar...</option>'+S.pacientes.map(p=>`<option value="${p.id}"${p.id===currentPacId?' selected':''}>${p.nombres} ${p.apellidos}</option>`).join('');
+}
+function guardarCita(){
+  const pacId=document.getElementById('mcit-pac').value;
+  const fecha=document.getElementById('mcit-fecha').value;
+  if(!pacId||!fecha){toast('Paciente y fecha requeridos','error');return;}
+  S.citas.push({id:Date.now()+'',pacienteId:pacId,fecha,hora:document.getElementById('mcit-hora').value,motivo:document.getElementById('mcit-motivo').value,notas:document.getElementById('mcit-notas').value});
+  const p=S.pacientes.find(x=>x.id===pacId);
+  addAct(`Cita: <strong>${p?.nombres||''} ${p?.apellidos||''}</strong> el ${fecha}`,'amber');
+  save();closeModal('modal-cita');renderCitas();renderCitDet();updateDashboard();toast('Cita programada');
+}
+function renderCitas(){
+  const items=S.citas.sort((a,b)=>a.fecha>b.fecha?1:-1);
+  const el=document.getElementById('citas-list');
+  if(!items.length){el.innerHTML='<div class="empty"><i class="fas fa-calendar-alt"></i><h3>Sin citas</h3></div>';return;}
+  el.innerHTML=items.map(c=>{
+    const p=S.pacientes.find(x=>x.id===c.pacienteId);
+    const d=new Date(c.fecha+'T00:00:00');
+    return `<div class="cita-item">
+      <div class="cita-date"><div class="day">${d.getDate()}</div><div class="mon">${d.toLocaleDateString('es-PE',{month:'short'})}</div></div>
+      <div class="cita-info"><h4>${p?p.nombres+' '+p.apellidos:'—'}</h4><p>${c.hora||'—'} · ${c.motivo||'Sin motivo'}</p></div>
+      <button class="btn btn-icon btn-xs" style="background:var(--red-l);color:var(--red)" onclick="eliminarCita('${c.id}')"><i class="fas fa-times"></i></button>
+    </div>`;
+  }).join('');
+}
+function renderCitDet(){
+  if(!currentPacId)return;
+  const items=S.citas.filter(c=>c.pacienteId===currentPacId).sort((a,b)=>a.fecha>b.fecha?1:-1);
+  const el=document.getElementById('citas-det-items');
+  if(!items.length){el.innerHTML='<div class="empty"><i class="fas fa-calendar-check"></i><h3>Sin citas</h3></div>';return;}
+  el.innerHTML=items.map(c=>{
+    const d=new Date(c.fecha+'T00:00:00');
+    return `<div class="cita-item"><div class="cita-date"><div class="day">${d.getDate()}</div><div class="mon">${d.toLocaleDateString('es-PE',{month:'short'})}</div></div><div class="cita-info"><h4>${c.motivo||'Consulta'}</h4><p>${c.hora||'—'}${c.notas?' · '+c.notas:''}</p></div><button class="btn btn-icon btn-xs" style="background:var(--red-l);color:var(--red)" onclick="eliminarCita('${c.id}')"><i class="fas fa-times"></i></button></div>`;
+  }).join('');
+}
+function eliminarCita(id){if(!confirm('¿Eliminar cita?'))return;S.citas=S.citas.filter(c=>c.id!==id);save();renderCitas();renderCitDet();updateDashboard();toast('Cita eliminada','warn');}
+
+// ── RECETAS PAGE ──
+function filtrarRecetas(per,btn){
+  recPeriodo=per;
+  if(btn){document.querySelectorAll('#page-recetas .range-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+  const recs=filtrarPorPeriodo(S.recetas,per);
+  const el=document.getElementById('recetas-list');
+  if(!recs.length){el.innerHTML='<div class="empty"><i class="fas fa-prescription-bottle-alt"></i><h3>Sin recetas en este período</h3></div>';return;}
+  el.innerHTML=recs.map(r=>{const p=S.pacientes.find(x=>x.id===r.pacienteId);return `<div class="rec-item"><div style="font-size:22px">💊</div><div class="rec-info" style="flex:1"><h4>${r.medicamento}</h4><p>${[r.dosis,r.frecuencia,r.duracion].filter(Boolean).join(' · ')}${r.indicaciones?' — '+r.indicaciones:''}</p><p style="color:var(--gray-400);font-size:10px;margin-top:2px">${r.fecha}${r.hora?' '+r.hora:''} · ${p?p.nombres+' '+p.apellidos:'—'}</p></div></div>`;}).join('');
+}
+
+// ── FINANZAS ──
+function filtrarPorPeriodo(arr,per){
+  const now=new Date();const today=now.toISOString().split('T')[0];
+  return arr.filter(x=>{
+    const d=new Date(x.fecha);
+    if(per==='dia')return x.fecha===today;
+    if(per==='semana'){const ini=new Date(now);ini.setDate(now.getDate()-now.getDay());return d>=ini;}
+    if(per==='mes')return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
+    if(per==='trimestre'){const q=Math.floor(now.getMonth()/3);return d.getFullYear()===now.getFullYear()&&Math.floor(d.getMonth()/3)===q;}
+    if(per==='anual')return d.getFullYear()===now.getFullYear();
+    return true;
+  });
+}
+function updateFinStats(){
+  const sum=(arr)=>arr.reduce((a,c)=>a+(parseFloat(c.monto)||0),0);
+  document.getElementById('fin-dia').textContent='S/ '+sum(filtrarPorPeriodo(S.cobros,'dia')).toFixed(2);
+  document.getElementById('fin-sem').textContent='S/ '+sum(filtrarPorPeriodo(S.cobros,'semana')).toFixed(2);
+  document.getElementById('fin-mes').textContent='S/ '+sum(filtrarPorPeriodo(S.cobros,'mes')).toFixed(2);
+  document.getElementById('fin-anio').textContent='S/ '+sum(filtrarPorPeriodo(S.cobros,'anual')).toFixed(2);
+}
+function filtrarFinanzas(per,btn){
+  finPeriodo=per;
+  if(btn){document.querySelectorAll('#page-finanzas .range-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+  updateFinStats();
+  const cobros=filtrarPorPeriodo(S.cobros,per).sort((a,b)=>b.fecha>a.fecha?1:-1);
+  const tbody=document.getElementById('fin-tabla');
+  if(!cobros.length){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--gray-400);padding:28px">Sin cobros en este período</td></tr>';return;}
+  tbody.innerHTML=cobros.map(c=>{
+    const p=S.pacientes.find(x=>x.id===c.pacienteId);
+    const bol=S.boletas.find(b=>b.cobroId===c.id);
+    return `<tr>
+      <td>${c.fecha}${c.hora?' <span style="color:var(--gray-400);font-size:11px">'+c.hora+'</span>':''}</td>
+      <td>${p?p.nombres+' '+p.apellidos:'—'}</td>
+      <td><span class="badge b-blue">${c.tipoPago||'Efectivo'}</span></td>
+      <td>${bol?`<span class="badge b-teal" style="cursor:pointer" onclick="mostrarBoletaModal('${bol.id}')">${bol.id}</span>`:'<span style="font-size:11px;color:var(--gray-400)">—</span>'}</td>
+      <td style="font-weight:800;color:var(--green)">S/ ${parseFloat(c.monto).toFixed(2)}</td>
+      <td><button class="btn btn-icon btn-xs" style="background:var(--red-l);color:var(--red)" onclick="eliminarCobro('${c.id}')"><i class="fas fa-trash"></i></button></td>
+    </tr>`;
+  }).join('');
+}
+function eliminarCobro(id){if(!confirm('¿Eliminar este cobro?'))return;S.cobros=S.cobros.filter(c=>c.id!==id);save();filtrarFinanzas(finPeriodo,null);toast('Cobro eliminado','warn');}
+function limpiarFinanzas(){if(!confirm('¿Eliminar TODOS los registros de caja?'))return;S.cobros=[];save();filtrarFinanzas(finPeriodo,null);toast('Caja limpiada','warn');}
+
+// ── REPORTES ──
+function updateReportes(){
+  document.getElementById('rp-pac').textContent=S.pacientes.length;
+  document.getElementById('rp-hist').textContent=S.historial.length;
+  document.getElementById('rp-rec').textContent=S.recetas.length;
+  document.getElementById('rp-ing').textContent='S/ '+S.cobros.reduce((a,c)=>a+(parseFloat(c.monto)||0),0).toFixed(2);
+  const freq={};S.historial.forEach(h=>{if(h.diagnostico)freq[h.diagnostico]=(freq[h.diagnostico]||0)+1;});
+  const sorted=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const el=document.getElementById('rp-diags');
+  if(!sorted.length){el.innerHTML='<p style="font-size:12px;color:var(--gray-400)">Sin datos</p>';}
+  else{const max=sorted[0][1];el.innerHTML='<div class="bar-chart">'+sorted.map(([k,v])=>`<div class="bar-row"><div class="bar-lbl" title="${k}">${k.slice(0,16)}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/max*100)}%"></div></div><div class="bar-val">${v}</div></div>`).join('')+'</div>';}
+  const sexEl=document.getElementById('rp-sexo');
+  const m=S.pacientes.filter(p=>p.sexo==='M').length;const f=S.pacientes.filter(p=>p.sexo==='F').length;const total=S.pacientes.length;
+  sexEl.innerHTML=`<div style="display:flex;gap:12px;margin-top:4px">
+    <div style="flex:1;text-align:center;background:var(--brand-light);border-radius:10px;padding:16px"><div style="font-size:26px;font-weight:800;color:var(--brand2)">${m}</div><div style="font-size:11px;color:var(--gray-500);margin-top:3px">Masculino</div><div style="font-size:10px;color:var(--gray-400);margin-top:2px">${total?Math.round(m/total*100):0}%</div></div>
+    <div style="flex:1;text-align:center;background:#fce7f3;border-radius:10px;padding:16px"><div style="font-size:26px;font-weight:800;color:#db2777">${f}</div><div style="font-size:11px;color:var(--gray-500);margin-top:3px">Femenino</div><div style="font-size:10px;color:var(--gray-400);margin-top:2px">${total?Math.round(f/total*100):0}%</div></div>
+  </div>`;
+  const tbody=document.getElementById('rp-ultimas');
+  const rows=S.pacientes.map(p=>{const ult=S.historial.filter(h=>h.pacienteId===p.id).sort((a,b)=>b.fecha>a.fecha?1:-1)[0];return{p,ult};}).sort((a,b)=>{if(!a.ult&&!b.ult)return 0;if(!a.ult)return 1;if(!b.ult)return -1;return b.ult.fecha>a.ult.fecha?1:-1;});
+  tbody.innerHTML=rows.map(({p,ult})=>`<tr><td><strong>${p.nombres} ${p.apellidos}</strong></td><td>${p.dni||'—'}</td><td>${ult?ult.fecha+(ult.hora?' '+ult.hora:''):'Sin consultas'}</td><td>${ult?ult.diagnostico:'—'}</td><td><button class="btn btn-outline btn-xs" onclick="verPaciente('${p.id}')"><i class="fas fa-eye"></i></button></td></tr>`).join('');
+}
+
+// ── PAPELERA ──
+function updateTrashBadge(){document.getElementById('trash-count').textContent=S.papelera.length;}
+function renderPapelera(){
+  const el=document.getElementById('trash-list');
+  if(!S.papelera.length){el.innerHTML='<div class="empty"><i class="fas fa-trash-alt"></i><h3>Papelera vacía</h3></div>';return;}
+  el.innerHTML=S.papelera.map(p=>`<div class="trash-item">
+    <div class="pac-av" style="background:${pacColor(p.id)};width:38px;height:38px;font-size:12px">${initials(p.nombres+' '+p.apellidos)}</div>
+    <div style="flex:1"><div style="font-size:13px;font-weight:700">${p.nombres} ${p.apellidos}</div><div style="font-size:11px;color:var(--gray-500)">DNI: ${p.dni||'—'} · Eliminado: ${new Date(p.eliminado).toLocaleDateString('es-PE')}</div></div>
+    <button class="btn btn-success btn-xs" onclick="recuperarPac('${p.id}')"><i class="fas fa-undo"></i> Recuperar</button>
+    <button class="btn btn-danger btn-xs" onclick="borrarDef('${p.id}')"><i class="fas fa-times"></i></button>
+  </div>`).join('');
+}
+function recuperarPac(id){
+  const p=S.papelera.find(x=>x.id===id);if(!p)return;
+  delete p.eliminado;S.pacientes.unshift(p);S.papelera=S.papelera.filter(x=>x.id!==id);
+  addAct(`Paciente <strong>${p.nombres} ${p.apellidos}</strong> recuperado`,'green');
+  save();renderPapelera();renderPacientes();updateDashboard();updateTrashBadge();toast('Paciente recuperado');
+}
+function borrarDef(id){if(!confirm('¿Eliminar permanentemente?'))return;S.papelera=S.papelera.filter(x=>x.id!==id);save();renderPapelera();updateTrashBadge();toast('Eliminado','warn');}
+function vaciarPapelera(){if(!S.papelera.length){toast('Ya está vacía','warn');return;}if(!confirm(`¿Eliminar permanentemente ${S.papelera.length} paciente(s)?`))return;S.papelera=[];save();renderPapelera();updateTrashBadge();toast('Papelera vaciada');}
+
+// ── CONFIG ──
+function guardarConfig(){
+  S.doctor={
+    nombre:document.getElementById('cfg-nombre').value.trim()||DOCTOR_DEFAULT.nombre,
+    cmp:document.getElementById('cfg-cmp').value.trim()||DOCTOR_DEFAULT.cmp,
+    ruc:document.getElementById('cfg-ruc').value.trim()||DOCTOR_DEFAULT.ruc,
+    especialidad:document.getElementById('cfg-spec').value.trim()||DOCTOR_DEFAULT.especialidad,
+    tel:document.getElementById('cfg-tel').value,
+    email:document.getElementById('cfg-email').value,
+    dir:document.getElementById('cfg-dir').value,
+    firma:document.getElementById('cfg-firma').value
+  };
+  save();updateDoctorUI();toast('Configuración guardada');
+}
+function reinicioCompleto(){
+  if(!confirm('⚠️ REINICIO TOTAL: Se eliminarán TODOS los datos. ¿Continuar?'))return;
+  if(!confirm('Última confirmación. Esta acción es irreversible. ¿Seguro?'))return;
+  S={loggedIn:true,doctor:{...S.doctor},pacientes:[],papelera:[],historial:[],recetas:[],citas:[],cobros:[],boletas:[],actividad:[],boletaSeq:1};
+  save();renderPacientes();renderPapelera();renderCitas();updateDashboard();updateTrashBadge();updateReportes();toast('Sistema reiniciado','warn');
+}
+function exportarDatos(){const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup_mendoza_'+new Date().toISOString().split('T')[0]+'.json';a.click();toast('Backup exportado');}
+
+// ── SEARCH ──
+function globalSearch(q){if(!q.trim())return;gotoPage('pacientes');document.getElementById('pac-search').value=q;renderPacientes();}
+
+// ── PDF BOLETA ──
+function generarPDFBoleta(bol,p){
+  try{
+    const{jsPDF}=window.jspdf;
+    const doc=new jsPDF({unit:'mm',format:[80,200]});
+    const d=S.doctor;const W=80;const M=4;let y=8;
+    // Header
+    doc.setFillColor(27,58,107);doc.rect(0,0,W,22,'F');
+    doc.setTextColor(255,255,255);doc.setFontSize(7);doc.setFont('helvetica','bold');
+    doc.text(d.nombre.toUpperCase(),W/2,6,{align:'center'});
+    doc.setFontSize(6);doc.setFont('helvetica','normal');
+    doc.text(d.especialidad+' · '+d.cmp,W/2,10,{align:'center'});
+    doc.text('RUC: '+(d.ruc||'10467573581'),W/2,14,{align:'center'});
+    doc.text(d.dir||'Lima, Perú',W/2,18,{align:'center'});
+    y=26;
+    // Título boleta
+    doc.setFillColor(239,246,255);doc.rect(M,y-3,W-M*2,10,'F');
+    doc.setTextColor(27,58,107);doc.setFontSize(8);doc.setFont('helvetica','bold');
+    doc.text('BOLETA DE VENTA ELECTRÓNICA',W/2,y+3,{align:'center'});
+    y+=9;
+    doc.setFontSize(7);doc.setTextColor(100,116,139);
+    doc.text('N° '+bol.id,W/2,y+2,{align:'center'});
+    y+=7;
+    // Paciente
+    doc.setTextColor(30,41,59);doc.setFont('helvetica','normal');doc.setFontSize(6.5);
+    const rows=[['Paciente',p?p.nombres+' '+p.apellidos:'—'],['DNI',p?.dni||'—'],['Fecha',bol.fecha+' '+bol.hora],['Pago',bol.tipoPago||'Efectivo'],['Moneda','SOL']];
+    rows.forEach(([k,v])=>{
+      doc.setFont('helvetica','bold');doc.text(k+':',M,y);
+      doc.setFont('helvetica','normal');doc.text(v,M+18,y);
+      y+=4.5;
+    });
+    y+=2;
+    // Item
+    doc.setFillColor(248,250,252);doc.rect(M,y-2,W-M*2,16,'F');
+    doc.setDrawColor(200,200,200);doc.rect(M,y-2,W-M*2,16,'D');
+    doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(27,58,107);
+    doc.text('331274  Atención Médica',M+2,y+3);
+    doc.setFont('helvetica','normal');doc.setFontSize(6);doc.setTextColor(71,85,105);
+    if(bol.diagnostico)doc.text(bol.diagnostico.slice(0,38),M+2,y+7);
+    doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(5,150,105);
+    doc.text('S/ '+parseFloat(bol.monto).toFixed(2),W-M-2,y+5,{align:'right'});
+    y+=18;
+    // Totales
+    doc.setFontSize(6.5);doc.setTextColor(71,85,105);doc.setFont('helvetica','normal');
+    const igv=(bol.monto/1.18*0.18);const base=(bol.monto-igv);
+    doc.text('Valor Venta Gravada:',M,y);doc.text('S/ '+base.toFixed(2),W-M,y,{align:'right'});y+=4;
+    doc.text('IGV (18%):',M,y);doc.text('S/ '+igv.toFixed(2),W-M,y,{align:'right'});y+=2;
+    doc.setDrawColor(200,200,200);doc.line(M,y,W-M,y);y+=4;
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(27,58,107);
+    doc.text('TOTAL:',M,y);doc.text('S/ '+parseFloat(bol.monto).toFixed(2),W-M,y,{align:'right'});y+=5;
+    doc.setFont('helvetica','normal');doc.setFontSize(6);doc.setTextColor(71,85,105);
+    doc.text('SON: '+montoALetras(bol.monto),W/2,y,{align:'center'});y+=6;
+    // Diagnóstico / firma
+    doc.setDrawColor(200,200,200);doc.line(M,y,W-M,y);y+=4;
+    doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.setTextColor(27,58,107);
+    doc.text('Dx: '+(bol.diagnostico||'—'),M,y);y+=4;
+    doc.text('Tto: '+(bol.tratamiento||'—').slice(0,50),M,y);y+=6;
+    doc.setDrawColor(150,150,150);doc.line(W/2-15,y,W/2+15,y);y+=4;
+    doc.setFont('helvetica','bold');doc.setFontSize(6);doc.setTextColor(27,58,107);
+    doc.text(d.nombre,W/2,y,{align:'center'});y+=3.5;
+    doc.setFont('helvetica','normal');doc.setFontSize(5.5);doc.setTextColor(100,116,139);
+    doc.text(d.especialidad+' · '+d.cmp,W/2,y,{align:'center'});y+=5;
+    doc.text('Generado: '+new Date().toLocaleString('es-PE'),W/2,y,{align:'center'});
+    doc.save('boleta_'+bol.id+'_'+(p?p.apellidos:'pac')+'_'+bol.fecha+'.pdf');
+    addAct(`Boleta <strong>${bol.id}</strong> impresa`,'teal');
+    toast('Boleta PDF generada');
+  }catch(e){toast('Error generando boleta','error');console.error(e);}
+}
+
+// ── PDF COMPLETO (consulta + boleta) ──
+function pdfLine(doc,x,y,txt,maxW,lineH){lineH=lineH||5.5;const lines=doc.splitTextToSize(txt,maxW);doc.text(lines,x,y);return y+lines.length*lineH;}
+function addPageIfNeeded(doc,y,needed,W){if(y+needed>278){doc.addPage();// Thin header strip on continuation pages
+doc.setFillColor(15,36,71);doc.rect(0,0,W,8,'F');return 16;}return y;}
+function generarPDFCompletoPaciente(h,p,meds,precio,bol){
+  try{
+    const{jsPDF}=window.jspdf;
+    const doc=new jsPDF({unit:'mm',format:'a4'});
+    const d=S.doctor;const W=210;const M=16;const CW=W-M*2;
+    // ── HEADER ──
+    doc.setFillColor(15,36,71);doc.rect(0,0,W,38,'F');
+    // Left accent bar
+    doc.setFillColor(37,99,235);doc.rect(0,0,4,38,'F');
+    doc.setTextColor(255,255,255);
+    doc.setFontSize(16);doc.setFont('helvetica','bold');
+    doc.text('CONSULTORIO MÉDICO',M+2,13);
+    doc.setFontSize(10);doc.setFont('helvetica','normal');
+    doc.setTextColor(147,197,253);
+    doc.text(d.nombre,M+2,20);
+    doc.text(d.especialidad+(d.cmp?' · '+d.cmp:''),M+2,26);
+    doc.setFontSize(7.5);doc.setTextColor(148,163,184);
+    doc.text('RUC: '+(d.ruc||'—')+(d.dir?' · '+d.dir:''),M+2,32);
+    // Right side of header
+    doc.setFontSize(8.5);doc.setTextColor(200,220,255);doc.setFont('helvetica','normal');
+    doc.text('Fecha: '+new Date().toLocaleDateString('es-PE'),W-M,13,{align:'right'});
+    if(d.tel)doc.text('Tel: '+d.tel,W-M,20,{align:'right'});
+    if(bol){
+      doc.setFontSize(9);doc.setFont('helvetica','bold');doc.setTextColor(134,239,172);
+      doc.text('Boleta: '+bol.id,W-M,27,{align:'right'});
+      doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(148,163,184);
+      doc.text(bol.tipoPago||'Efectivo',W-M,33,{align:'right'});
+    }
+    let y=46;
+
+    // ── PACIENTE ──
+    if(p){
+      doc.setFillColor(239,246,255);doc.setDrawColor(191,219,254);
+      doc.roundedRect(M,y,CW,30,3,3,'FD');
+      // Label strip
+      doc.setFillColor(37,99,235);doc.roundedRect(M,y,CW,9,3,3,'F');
+      doc.rect(M,y+4,CW,5,'F');// fill bottom corners of label
+      doc.setTextColor(255,255,255);doc.setFontSize(8);doc.setFont('helvetica','bold');
+      doc.text('▸  DATOS DEL PACIENTE',M+5,y+6.5);
+      doc.setTextColor(15,36,71);doc.setFontSize(11);doc.setFont('helvetica','bold');
+      doc.text(p.nombres+' '+p.apellidos,M+5,y+17);
+      doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(71,85,105);
+      const pInfo=['DNI: '+(p.dni||'—'),'Edad: '+(p.edad?p.edad+' años':'—'),'Sexo: '+(p.sexo==='M'?'Masculino':p.sexo==='F'?'Femenino':'—')].join('   ·   ');
+      doc.text(pInfo,M+5,y+24);
+      y+=36;
+    }
+
+    // ── CONSULTA HEADER ──
+    if(h){
+      doc.setFillColor(243,244,246);doc.setDrawColor(203,213,225);
+      doc.roundedRect(M,y,CW,10,2,2,'FD');
+      doc.setTextColor(27,58,107);doc.setFontSize(9);doc.setFont('helvetica','bold');
+      const dh=new Date(h.fecha+'T00:00:00');
+      const fechaFmt=dh.toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+      doc.text('Consulta del '+fechaFmt+(h.hora?' a las '+h.hora:''),M+5,y+6.8);
+      y+=16;
+    }
+
+    // ── SIGNOS VITALES ──
+    if(h&&h.vitales){
+      const v=h.vitales;
+      const vArr=[['P. Arterial',v.pa,'mmHg'],['Frec. Card.',v.fc,'lpm'],['Sat. O₂',v.sat,'%'],['Frec. Resp.',v.fr,'rpm'],['Temperatura',v.temp,'°C'],['Peso',v.peso,'kg'],['Talla',v.talla,'m'],['IMC',v.imc,'kg/m²']].filter(x=>x[1]);
+      if(vArr.length){
+        const rows=Math.ceil(vArr.length/4);
+        const boxH=14+rows*15;
+        doc.setFillColor(239,246,255);doc.setDrawColor(147,197,253);
+        doc.roundedRect(M,y,CW,boxH,3,3,'FD');
+        doc.setFillColor(37,99,235);doc.roundedRect(M,y,CW,9,3,3,'F');
+        doc.rect(M,y+4,CW,5,'F');
+        doc.setTextColor(255,255,255);doc.setFontSize(8);doc.setFont('helvetica','bold');
+        doc.text('▸  SIGNOS VITALES',M+5,y+6.5);
+        const colW=CW/4;let vy=y+15;let col=0;
+        vArr.forEach(([lbl,val,unit])=>{
+          const cx=M+4+col*colW;
+          doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(100,116,139);
+          doc.text(lbl,cx,vy);
+          doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(37,99,235);
+          doc.text(String(val),cx,vy+6.5);
+          doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(148,163,184);
+          doc.text(unit,cx+doc.getTextWidth(String(val))+1,vy+6.5);
+          col++;if(col>=4){col=0;vy+=15;}
+        });
+        y+=boxH+8;
+      }
+    }
+
+    // ── CONSULTA CLÍNICA ──
+    if(h){
+      // Section header
+      doc.setFillColor(248,250,252);doc.setDrawColor(203,213,225);
+      doc.roundedRect(M,y,CW,9,3,3,'FD');
+      doc.setTextColor(27,58,107);doc.setFontSize(8);doc.setFont('helvetica','bold');
+      doc.text('▸  INFORMACIÓN CLÍNICA',M+5,y+6.5);
+      y+=13;
+
+      // Fields with consistent spacing
+      const printField=(label,val,bold)=>{
+        if(!val||!val.trim())return;
+        y=addPageIfNeeded(doc,y,10,W);
+        doc.setFontSize(7.5);doc.setFont('helvetica','bold');doc.setTextColor(100,116,139);
+        doc.text(label.toUpperCase(),M+2,y);
+        y+=4.5;
+        if(bold){doc.setFontSize(10);doc.setFont('helvetica','bold');doc.setTextColor(27,58,107);}
+        else{doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(30,41,59);}
+        y=pdfLine(doc,M+2,y,val,CW-4,5);
+        y+=5;
+      };
+      if(h.motivo)printField('Motivo de consulta',h.motivo,false);
+      if(h.sintomas)printField('Síntomas',h.sintomas,false);
+      if(h.diagnostico){
+        y=addPageIfNeeded(doc,y,12,W);
+        doc.setFontSize(7.5);doc.setFont('helvetica','bold');doc.setTextColor(100,116,139);
+        doc.text('DIAGNÓSTICO',M+2,y);y+=4.5;
+        // Highlight box for diagnosis
+        const dxLines=doc.splitTextToSize(h.diagnostico,CW-12);
+        const dxH=dxLines.length*5.5+6;
+        doc.setFillColor(239,246,255);doc.setDrawColor(147,197,253);
+        doc.roundedRect(M,y-2,CW,dxH,2,2,'FD');
+        doc.setFontSize(10.5);doc.setFont('helvetica','bold');doc.setTextColor(27,58,107);
+        doc.text(dxLines,M+5,y+3.5);
+        y+=dxH+6;
+      }
+      if(h.tratamiento)printField('Tratamiento',h.tratamiento,false);
+      if(h.observaciones)printField('Observaciones',h.observaciones,false);
+      if(h.evolucion)printField('Evolución',h.evolucion,false);
+
+      // Divider
+      doc.setDrawColor(203,213,225);doc.setLineWidth(0.5);doc.line(M,y,W-M,y);y+=7;
+    }
+
+    // ── RECETA MÉDICA ──
+    const medsArr=(meds&&meds.length)?meds:[];
+    if(medsArr.length){
+      y=addPageIfNeeded(doc,y,20,W);
+      doc.setFillColor(248,250,252);doc.setDrawColor(203,213,225);
+      doc.roundedRect(M,y,CW,9,3,3,'FD');
+      doc.setTextColor(27,58,107);doc.setFontSize(8);doc.setFont('helvetica','bold');
+      doc.text('▸  RECETA MÉDICA',M+5,y+6.5);
+      y+=13;
+      medsArr.forEach((m,i)=>{
+        const nm=typeof m==='object'?(m.medicamento||m.med||''):m;
+        if(!nm.trim())return;
+        y=addPageIfNeeded(doc,y,16,W);
+        // Med box
+        const det=[m.dosis,m.frecuencia||m.freq,m.duracion||m.dur].filter(Boolean).join('  ·  ');
+        const ind=m.indicaciones||m.ind;
+        const medH=10+(det?5.5:0)+(ind?5:0);
+        doc.setFillColor(254,252,232);doc.setDrawColor(253,230,138);
+        doc.roundedRect(M,y,CW,medH,2,2,'FD');
+        doc.setFillColor(202,138,4);doc.circle(M+6,y+5.5,3.5,'F');
+        doc.setTextColor(255,255,255);doc.setFontSize(8);doc.setFont('helvetica','bold');
+        doc.text(String(i+1),M+6,y+7,{align:'center'});
+        doc.setTextColor(15,36,71);doc.setFontSize(9.5);doc.setFont('helvetica','bold');
+        doc.text(nm,M+13,y+6.5);
+        if(det){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(71,85,105);doc.text(det,M+13,y+6.5+5.5);}
+        if(ind){doc.setFont('helvetica','italic');doc.setFontSize(7.5);doc.setTextColor(107,114,128);doc.text(ind,M+13,y+6.5+(det?11:5.5));}
+        y+=medH+4;
+      });
+      doc.setDrawColor(203,213,225);doc.line(M,y,W-M,y);y+=7;
+    }
+
+    // ── COBRO / PRECIO DETALLADO ──
+    if(bol){
+      y=addPageIfNeeded(doc,y,42,W);
+      const igv=parseFloat(bol.monto)/1.18*0.18;
+      const base=parseFloat(bol.monto)/1.18;
+      const totalFmt='S/ '+parseFloat(bol.monto).toFixed(2);
+      // Box
+      doc.setFillColor(240,253,244);doc.setDrawColor(134,239,172);
+      doc.roundedRect(M,y,CW,44,3,3,'FD');
+      // Header of price box
+      doc.setFillColor(5,150,105);doc.roundedRect(M,y,CW,10,3,3,'F');
+      doc.rect(M,y+5,CW,5,'F');
+      doc.setTextColor(255,255,255);doc.setFontSize(8);doc.setFont('helvetica','bold');
+      doc.text('▸  DETALLE DE COBRO — '+bol.id,M+5,y+7.2);
+      doc.text(bol.tipoPago||'Efectivo',W-M-4,y+7.2,{align:'right'});
+      // Item description
+      doc.setTextColor(15,83,53);doc.setFontSize(9);doc.setFont('helvetica','bold');
+      doc.text('Atención Médica',M+5,y+18);
+      doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(21,128,61);
+      if(bol.diagnostico)doc.text(bol.diagnostico,M+5,y+23.5);
+      // Price column
+      doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(71,85,105);
+      doc.text('Cantidad:  1',W/2,y+18);
+      doc.text('P. Unit:  S/ '+base.toFixed(2),W/2,y+23.5);
+      // Totals breakdown
+      const priceX=M+5;const valX=W-M-4;
+      let py=y+31;
+      doc.setDrawColor(167,243,208);doc.line(M+4,py-2,W-M-4,py-2);
+      doc.setTextColor(71,85,105);doc.setFont('helvetica','normal');doc.setFontSize(8);
+      doc.text('Valor Venta (sin IGV):',priceX,py);doc.text('S/ '+base.toFixed(2),valX,py,{align:'right'});py+=5.5;
+      doc.text('IGV (18%):',priceX,py);doc.text('S/ '+igv.toFixed(2),valX,py,{align:'right'});py+=5.5;
+      doc.setDrawColor(21,128,61);doc.line(W-M-40,py-2,W-M-4,py-2);
+      doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(5,150,105);
+      doc.text('TOTAL:',priceX,py+0.5);doc.text(totalFmt,valX,py+0.5,{align:'right'});
+      y+=50;
+    }
+
+    // ── FIRMA ──
+    y=addPageIfNeeded(doc,y,28,W);
+    y+=4;
+    const cX=W/2;
+    doc.setDrawColor(180,180,180);doc.setLineWidth(0.5);doc.line(cX-35,y,cX+35,y);y+=6;
+    doc.setTextColor(27,58,107);doc.setFontSize(9.5);doc.setFont('helvetica','bold');
+    doc.text(d.nombre,cX,y,{align:'center'});y+=5.5;
+    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(71,85,105);
+    doc.text(d.especialidad+(d.cmp?' · '+d.cmp:''),cX,y,{align:'center'});
+    if(d.colegio){y+=4.5;doc.text(d.colegio,cX,y,{align:'center'});}
+
+    // ── FOOTER ──
+    doc.setFillColor(15,36,71);doc.rect(0,283,W,14,'F');
+    doc.setFillColor(37,99,235);doc.rect(0,283,4,14,'F');
+    doc.setTextColor(148,163,184);doc.setFontSize(7);doc.setFont('helvetica','normal');
+    doc.text('Generado el '+new Date().toLocaleString('es-PE')+' — Sistema de Gestión Clínica Dr. Mendoza',cX,290,{align:'center'});
+    doc.setTextColor(100,116,139);doc.setFontSize(6.5);
+    doc.text('Documento válido como constancia médica. RUC: '+(d.ruc||'—'),cX,295,{align:'center'});
+
+    const fn='consulta_'+(p?p.apellidos+'-'+p.nombres:'paciente')+'_'+((h&&h.fecha)||new Date().toISOString().split('T')[0])+'.pdf';
+    doc.save(fn);
+    toast('PDF generado correctamente');
+  }catch(e){toast('Error generando PDF','error');console.error(e);}
+}
+function generarPDFPaciente(){
+  if(!currentPacId)return;
+  const p=S.pacientes.find(x=>x.id===currentPacId);
+  const h=S.historial.filter(x=>x.pacienteId===currentPacId).sort((a,b)=>b.fecha>a.fecha?1:-1)[0]||null;
+  const recs=S.recetas.filter(r=>r.pacienteId===currentPacId).slice(0,5);
+  const bol=h?S.boletas.find(b=>b.histId===h.id):null;
+  generarPDFCompletoPaciente(h,p,recs,null,bol);
+}
+function exportarFinanzasPDF(){
+  try{
+    const{jsPDF}=window.jspdf;
+    const doc=new jsPDF({unit:'mm',format:'a4'});
+    const d=S.doctor;const W=210;const M=16;const CW=W-M*2;
+    doc.setFillColor(15,36,71);doc.rect(0,0,W,38,'F');
+    doc.setFillColor(5,150,105);doc.rect(0,0,4,38,'F');
+    doc.setTextColor(255,255,255);doc.setFontSize(14);doc.setFont('helvetica','bold');
+    doc.text('REPORTE DE CAJA Y FINANZAS',M+2,13);
+    doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(134,239,172);
+    doc.text(d.nombre+' · '+d.especialidad,M+2,20);
+    doc.setTextColor(148,163,184);doc.text('RUC: '+(d.ruc||'—'),M+2,26);
+    doc.setTextColor(200,220,255);doc.text('Fecha: '+new Date().toLocaleString('es-PE'),W-M,20,{align:'right'});
+    let y=46;
+    // Summary
+    const totDia=filtrarPorPeriodo(S.cobros,'dia').reduce((a,c)=>a+(parseFloat(c.monto)||0),0);
+    const totMes=filtrarPorPeriodo(S.cobros,'mes').reduce((a,c)=>a+(parseFloat(c.monto)||0),0);
+    const totAnio=filtrarPorPeriodo(S.cobros,'anual').reduce((a,c)=>a+(parseFloat(c.monto)||0),0);
+    const totTotal=S.cobros.reduce((a,c)=>a+(parseFloat(c.monto)||0),0);
+    const sumStats=[['Hoy','S/ '+totDia.toFixed(2)],['Este mes','S/ '+totMes.toFixed(2)],['Este año','S/ '+totAnio.toFixed(2)],['Total acumulado','S/ '+totTotal.toFixed(2)]];
+    doc.setFillColor(240,253,244);doc.setDrawColor(134,239,172);
+    doc.roundedRect(M,y,CW,26,3,3,'FD');
+    const cw=CW/4;
+    sumStats.forEach(([k,v],i)=>{
+      const cx=M+4+i*cw;
+      doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(21,128,61);doc.text(k,cx,y+9);
+      doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(5,150,105);doc.text(v,cx,y+18);
+    });
+    y+=32;
+    // Table header
+    doc.setFillColor(248,250,252);doc.setDrawColor(203,213,225);
+    doc.roundedRect(M,y,CW,9,3,3,'FD');
+    doc.setTextColor(27,58,107);doc.setFontSize(8);doc.setFont('helvetica','bold');
+    doc.text('▸  DETALLE DE COBROS (más reciente primero)',M+5,y+6.5);
+    y+=12;
+    // Column headers
+    doc.setFillColor(239,246,255);doc.rect(M,y,CW,7,'F');
+    doc.setTextColor(100,116,139);doc.setFontSize(7);doc.setFont('helvetica','bold');
+    doc.text('FECHA',M+2,y+5);doc.text('PACIENTE',M+28,y+5);doc.text('TIPO PAGO',M+90,y+5);doc.text('BOLETA',M+118,y+5);doc.text('OBSERVACIONES',M+143,y+5);doc.text('MONTO',W-M,y+5,{align:'right'});
+    y+=9;
+    S.cobros.sort((a,b)=>b.fecha>a.fecha?1:-1).forEach((c,i)=>{
+      if(y>272){doc.addPage();y=20;}
+      const p=S.pacientes.find(x=>x.id===c.pacienteId);
+      const bol=S.boletas.find(b=>b.cobroId===c.id);
+      if(i%2===0){doc.setFillColor(250,252,255);doc.rect(M,y-1,CW,7,'F');}
+      doc.setTextColor(71,85,105);doc.setFont('helvetica','normal');doc.setFontSize(7.5);
+      doc.text((c.fecha+(c.hora?' '+c.hora:'')).slice(0,14),M+2,y+4);
+      doc.text((p?p.nombres+' '+p.apellidos:'—').slice(0,18),M+28,y+4);
+      doc.text((c.tipoPago||'Efectivo').slice(0,12),M+90,y+4);
+      doc.text(bol?bol.id:'—',M+118,y+4);
+      doc.text((c.obs||'').slice(0,14),M+143,y+4);
+      doc.setFont('helvetica','bold');doc.setTextColor(5,150,105);
+      doc.text('S/ '+parseFloat(c.monto).toFixed(2),W-M,y+4,{align:'right'});
+      y+=7;
+    });
+    // Total line
+    y+=3;doc.setDrawColor(21,128,61);doc.setLineWidth(0.7);doc.line(M,y,W-M,y);y+=6;
+    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(5,150,105);
+    doc.text('TOTAL GENERAL:',M+2,y);doc.text('S/ '+totTotal.toFixed(2),W-M,y,{align:'right'});
+    // Footer
+    doc.setFillColor(15,36,71);doc.rect(0,283,W,14,'F');
+    doc.setFillColor(5,150,105);doc.rect(0,283,4,14,'F');
+    doc.setTextColor(148,163,184);doc.setFontSize(7);doc.setFont('helvetica','normal');
+    doc.text('Reporte generado el '+new Date().toLocaleString('es-PE')+' — Sistema de Gestión Clínica Dr. Mendoza',W/2,290,{align:'center'});
+    doc.save('finanzas_mendoza_'+new Date().toISOString().split('T')[0]+'.pdf');
+    toast('PDF de finanzas generado');
+  }catch(e){toast('Error','error');console.error(e);}
+}
+function exportarReportePDF(){
+  try{
+    const{jsPDF}=window.jspdf;
+    const doc=new jsPDF({unit:'mm',format:'a4'});
+    const d=S.doctor;const W=210;const M=16;const CW=W-M*2;
+    // Header
+    doc.setFillColor(15,36,71);doc.rect(0,0,W,38,'F');
+    doc.setFillColor(37,99,235);doc.rect(0,0,4,38,'F');
+    doc.setTextColor(255,255,255);doc.setFontSize(14);doc.setFont('helvetica','bold');
+    doc.text('REPORTE GENERAL DEL CONSULTORIO',M+2,13);
+    doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(147,197,253);
+    doc.text(d.nombre+' · '+d.especialidad,M+2,20);
+    doc.text('RUC: '+(d.ruc||'—'),M+2,26);
+    doc.setTextColor(200,220,255);doc.text('Generado: '+new Date().toLocaleString('es-PE'),W-M,20,{align:'right'});
+    let y=48;
+    // Summary stats
+    const totIng=S.cobros.reduce((a,c)=>a+(parseFloat(c.monto)||0),0);
+    const today=new Date().toISOString().split('T')[0];
+    const totHoy=S.cobros.filter(c=>c.fecha===today).reduce((a,c)=>a+(parseFloat(c.monto)||0),0);
+    const stats=[['Pacientes registrados',S.pacientes.length],['Consultas totales',S.historial.length],['Recetas emitidas',S.recetas.length],['Boletas emitidas',S.boletas.length],['Cobros registrados',S.cobros.length],['Ingresos totales','S/ '+totIng.toFixed(2)],['Ingresos hoy','S/ '+totHoy.toFixed(2)]];
+    doc.setFillColor(239,246,255);doc.setDrawColor(191,219,254);
+    doc.roundedRect(M,y,CW,38,3,3,'FD');
+    doc.setFillColor(37,99,235);doc.roundedRect(M,y,CW,9,3,3,'F');doc.rect(M,y+4,CW,5,'F');
+    doc.setTextColor(255,255,255);doc.setFontSize(8);doc.setFont('helvetica','bold');
+    doc.text('▸  RESUMEN ESTADÍSTICO',M+5,y+6.5);
+    const cols=Math.ceil(stats.length/2);const cw=CW/cols;let sx=M+5;let sy=y+14;let sc=0;
+    stats.forEach(([k,v])=>{
+      doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(100,116,139);doc.text(k,sx,sy);
+      doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(27,58,107);doc.text(String(v),sx,sy+5.5);
+      sc++;if(sc>=cols){sc=0;sx=M+5;sy+=13;}else sx+=cw;
+    });
+    y+=44;
+    // Diagnósticos frecuentes
+    doc.setFillColor(248,250,252);doc.setDrawColor(203,213,225);
+    doc.roundedRect(M,y,CW,9,3,3,'FD');
+    doc.setTextColor(27,58,107);doc.setFontSize(8);doc.setFont('helvetica','bold');
+    doc.text('▸  DIAGNÓSTICOS MÁS FRECUENTES',M+5,y+6.5);
+    y+=13;
+    const freq={};S.historial.forEach(h=>{if(h.diagnostico)freq[h.diagnostico]=(freq[h.diagnostico]||0)+1;});
+    const sorted=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,10);
+    if(sorted.length){
+      const maxV=sorted[0][1];
+      sorted.forEach(([k,v],i)=>{
+        if(y>270){doc.addPage();y=20;}
+        doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(30,41,59);
+        doc.text((i+1)+'. '+k,M+2,y);
+        // Bar
+        const barW=(CW-90)*(v/maxV);
+        doc.setFillColor(239,246,255);doc.roundedRect(M+90,y-3.5,CW-90,5,1,1,'F');
+        doc.setFillColor(37,99,235);if(barW>0)doc.roundedRect(M+90,y-3.5,barW,5,1,1,'F');
+        doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(37,99,235);
+        doc.text(String(v)+' casos',W-M,y,{align:'right'});
+        y+=7;
+      });
+    }else{doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(148,163,184);doc.text('Sin diagnósticos registrados',M+2,y);y+=8;}
+    y+=4;
+    // Patients and last visit
+    doc.setFillColor(248,250,252);doc.setDrawColor(203,213,225);
+    doc.roundedRect(M,y,CW,9,3,3,'FD');
+    doc.setTextColor(27,58,107);doc.setFontSize(8);doc.setFont('helvetica','bold');
+    doc.text('▸  PACIENTES Y ÚLTIMA CONSULTA',M+5,y+6.5);
+    y+=12;
+    // Table header
+    doc.setFillColor(239,246,255);doc.rect(M,y,CW,7,'F');
+    doc.setTextColor(100,116,139);doc.setFontSize(7.5);doc.setFont('helvetica','bold');
+    doc.text('PACIENTE',M+2,y+5);doc.text('DNI',M+75,y+5);doc.text('ÚLTIMA CONSULTA',M+95,y+5);doc.text('DIAGNÓSTICO',M+125,y+5);doc.text('MONTO',W-M,y+5,{align:'right'});
+    y+=9;
+    const pRows=S.pacientes.map(p=>{
+      const hist=S.historial.filter(h=>h.pacienteId===p.id).sort((a,b)=>b.fecha>a.fecha?1:-1);
+      const ult=hist[0]||null;
+      const cobros=S.cobros.filter(c=>c.pacienteId===p.id);
+      const total=cobros.reduce((a,c)=>a+(parseFloat(c.monto)||0),0);
+      return{p,ult,total,count:hist.length};
+    }).sort((a,b)=>{
+      if(!a.ult&&!b.ult)return 0;if(!a.ult)return 1;if(!b.ult)return -1;
+      return b.ult.fecha>a.ult.fecha?1:-1;
+    });
+    pRows.forEach(({p,ult,total,count},i)=>{
+      if(y>272){doc.addPage();y=20;}
+      if(i%2===0){doc.setFillColor(250,252,255);doc.rect(M,y-1,CW,7,'F');}
+      doc.setTextColor(30,41,59);doc.setFont('helvetica',count?'bold':'normal');doc.setFontSize(8);
+      doc.text((p.nombres+' '+p.apellidos).slice(0,22),M+2,y+4);
+      doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(71,85,105);
+      doc.text(p.dni||'—',M+75,y+4);
+      doc.text(ult?(ult.fecha+(ult.hora?' '+ult.hora:'')):'Sin consultas',M+95,y+4);
+      doc.text((ult?ult.diagnostico:'—').slice(0,20),M+125,y+4);
+      if(total>0){doc.setFont('helvetica','bold');doc.setTextColor(5,150,105);doc.text('S/ '+total.toFixed(2),W-M,y+4,{align:'right'});}
+      y+=7;
+    });
+    // Footer
+    doc.setFillColor(15,36,71);doc.rect(0,283,W,14,'F');
+    doc.setFillColor(37,99,235);doc.rect(0,283,4,14,'F');
+    doc.setTextColor(148,163,184);doc.setFontSize(7);doc.setFont('helvetica','normal');
+    doc.text('Reporte generado el '+new Date().toLocaleString('es-PE')+' — Sistema de Gestión Clínica Dr. Mendoza',W/2,290,{align:'center'});
+    doc.save('reporte_mendoza_'+new Date().toISOString().split('T')[0]+'.pdf');
+    toast('Reporte PDF generado');
+  }catch(e){toast('Error','error');console.error(e);}
+}
+
+// ── ON LOAD ──
+window.addEventListener('DOMContentLoaded',()=>{
+  if(S.loggedIn){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='flex';
+    initApp();
+  }
+});
+</script>
+</body>
+</html>
